@@ -1,0 +1,39 @@
+HTML
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAHEL MARKET</title>
+<style>
+body {font-family:Arial;background:#f4f6f2;margin:0;text-align:center}
+header {background:#126b42;color:white;padding:25px}
+main {padding:20px}
+.card {background:white;padding:20px;margin:15px auto;border-radius:12px;max-width:450px}
+button {background:#126b42;color:white;border:0;padding:14px;border-radius:8px;width:100%;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+<h1>SAHEL MARKET</h1>
+<p>Le marché du Sahel à portée de main</p>
+</header>
+<main>
+<div class="card">
+<h2>Bienvenue sur SAHEL MARKET</h2>
+<p>Achetez et vendez facilement au Niger.</p>
+</div>
+<div class="card">
+<h2>Espace vendeur</h2>
+<p>Rejoignez notre plateforme et développez votre commerce.</p>
+<button>Devenir vendeur</button>
+</div>
+<div class="card">
+<h2>Espace client</h2>
+<p>Découvrez les produits disponibles sur notre marché.</p>
+<button>Découvrir les produits</button>
+</div>
+</main>
+</body>
+</html>
