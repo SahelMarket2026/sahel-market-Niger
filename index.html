@@ -103,7 +103,7 @@ return;
 catalogue.innerHTML = data.map(p => `
 <div class="produit">
 <h3>${p.name ?? "Produit"}</h3>
-<p>Prix : ${p.price ?? "À préciser"} FCFA</p>
+<p>Prix : ${p.price_xof?? "À préciser"} FCFA</p>
 <p>${p.description ?? ""}</p>
 </div>
 `).join("");
