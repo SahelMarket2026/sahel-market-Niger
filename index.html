@@ -86,7 +86,7 @@ const catalogue = document.getElementById("catalogue");
 catalogue.innerHTML = "Chargement des produits...";
 
 const { data, error } = await supabaseClient
-.from("produits")
+.from("products")
 .select("*");
 
 if (error) {
