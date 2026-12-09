@@ -80,7 +80,9 @@ const supabaseClient = window.supabase.createClient(
 SUPABASE_URL,
 SUPABASE_ANON_KEY
 );
-
+function ouvrirEspaceVendeur() {
+alert("Bienvenue dans votre espace vendeur !");
+}
 async function chargerProduits() {
 const catalogue = document.getElementById("catalogue");
 catalogue.innerHTML = "Chargement des produits...";
