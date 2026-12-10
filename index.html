@@ -91,8 +91,16 @@ function ouvrirEspaceVendeur() {
   espace.style.display = "block";
 }
 
-  function inscrireVendeur() {
-  alert("L'inscription vendeur sera bientôt activée.");
+  async function inscrireVendeur() {
+  const telephone = document.getElementById("telephoneVendeur").value.trim();
+  const motDePasse = document.getElementById("motDePasseVendeur").value;
+
+  if (!telephone || !motDePasse) {
+    alert("Veuillez remplir les deux champs.");
+    return;
+  }
+
+  alert("Formulaire reçu. La connexion sécurisée à Supabase reste à configurer.");
 }
 async function chargerProduits() {
 const catalogue = document.getElementById("catalogue");
