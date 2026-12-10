@@ -125,7 +125,30 @@ async function inscrireVendeur() {
 
   alert("Inscription réussie ! Votre compte vendeur est créé.");
 }
-  
+  async function connecterVendeur() {
+  const telephone = document.getElementById("telephoneVendeur").value.trim();
+  const motDePasse = document.getElementById("motDePasseVendeur").value;
+  const numero = telephone.replace(/\D/g, "");
+
+  if (!numero || !motDePasse) {
+    alert("Veuillez remplir les deux champs.");
+    return;
+  }
+
+  const emailTechnique = "vendeur-" + numero + "@sahelmarket-login.com";
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email: emailTechnique,
+    password: motDePasse
+  });
+
+  if (error) {
+    alert("Erreur de connexion : " + error.message);
+    return;
+  }
+
+  alert("Connexion réussie !");
+}
 async function chargerProduits() {
 const catalogue = document.getElementById("catalogue");
 catalogue.innerHTML = "Chargement des produits...";
