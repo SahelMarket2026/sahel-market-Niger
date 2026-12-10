@@ -123,8 +123,6 @@ async function inscrireVendeur() {
     alert("Erreur d'inscription : " + error.message);
     return;
   }
-  const vendeurConnecte = await supabaseClient.auth.getUser();
-console.log("Vendeur connecté :", vendeurConnecte.data.user.id);
 const vendeurConnecte = await supabaseClient.auth.getUser();
 console.log("Vendeur connecté :", vendeurConnecte.data.user.id);
   alert("Inscription réussie ! Votre compte vendeur est créé.");
