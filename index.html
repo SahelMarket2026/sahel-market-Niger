@@ -90,18 +90,42 @@ function ouvrirEspaceVendeur() {
   const espace = document.getElementById("espaceVendeur");
   espace.style.display = "block";
 }
-
-  async function inscrireVendeur() {
+async function inscrireVendeur() {
   const telephone = document.getElementById("telephoneVendeur").value.trim();
   const motDePasse = document.getElementById("motDePasseVendeur").value;
 
-  if (!telephone || !motDePasse) {
+  const numero = telephone.replace(/\D/g, "");
+
+  if (!numero || !motDePasse) {
     alert("Veuillez remplir les deux champs.");
     return;
   }
 
-  alert("Formulaire reçu. La connexion sécurisée à Supabase reste à configurer.");
+  if (numero.length < 8 || numero.length > 15) {
+    alert("Veuillez vérifier votre numéro de téléphone.");
+    return;
+  }
+
+  if (motDePasse.length < 6) {
+    alert("Le mot de passe doit contenir au moins 6 caractères.");
+    return;
+  }
+
+  const emailTechnique = "vendeur-" + numero + "@sahelmarket-login.com";
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: emailTechnique,
+    password: motDePasse
+  });
+
+  if (error) {
+    alert("Erreur d'inscription : " + error.message);
+    return;
+  }
+
+  alert("Inscription réussie ! Votre compte vendeur est créé.");
 }
+  
 async function chargerProduits() {
 const catalogue = document.getElementById("catalogue");
 catalogue.innerHTML = "Chargement des produits...";
