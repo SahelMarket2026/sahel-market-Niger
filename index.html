@@ -58,6 +58,12 @@ padding: 12px;
 <div class="card">
 <h2>Espace vendeur</h2>
 <p>Développez votre commerce avec nous.</p>
+  <div id="espaceVendeur" style="display:none;">
+  <h3>Inscription vendeur</h3>
+  <input type="text" id="telephoneVendeur" placeholder="Votre numéro de téléphone">
+  <input type="password" id="motDePasseVendeur" placeholder="Votre mot de passe">
+  <button onclick="inscrireVendeur()">Créer mon compte</button>
+</div>
 <button onclick="ouvrirEspaceVendeur()">Devenir vendeur</button>
 </div>
 
@@ -81,7 +87,12 @@ SUPABASE_URL,
 SUPABASE_ANON_KEY
 );
 function ouvrirEspaceVendeur() {
-alert("Bienvenue dans votre espace vendeur !");
+  const espace = document.getElementById("espaceVendeur");
+  espace.style.display = "block";
+}
+
+  function inscrireVendeur() {
+  alert("L'inscription vendeur sera bientôt activée.");
 }
 async function chargerProduits() {
 const catalogue = document.getElementById("catalogue");
