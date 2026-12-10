@@ -91,7 +91,7 @@ function ouvrirEspaceVendeur() {
   const espace = document.getElementById("espaceVendeur");
   espace.style.display = "block";
 }
-async function inscrireVendeur() {
+ async function inscrireVendeur() {
   const telephone = document.getElementById("telephoneVendeur").value.trim();
   const motDePasse = document.getElementById("motDePasseVendeur").value;
 
@@ -125,8 +125,7 @@ async function inscrireVendeur() {
   }
 const vendeurConnecte = await supabaseClient.auth.getUser();
 console.log("Vendeur connecté :", vendeurConnecte.data.user.id);
-  alert("Inscription réussie ! Votre compte vendeur est créé.");
-}
+  alert("Inscription réussie ! Votre
   async function connecterVendeur() {
   const telephone = document.getElementById("telephoneVendeur").value.trim();
   const motDePasse = document.getElementById("motDePasseVendeur").value;
