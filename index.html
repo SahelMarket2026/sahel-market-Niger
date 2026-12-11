@@ -634,3 +634,639 @@ verifierSession();
 
 
 
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAHEL MARKET - Niger</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f4f6f2;
+  color: #222;
+}
+
+header {
+  background: #126b42;
+  color: white;
+  padding: 25px 15px;
+  text-align: center;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  margin: 18px auto;
+  border-radius: 12px;
+  max-width: 600px;
+  width: 92%;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+h2, h3 { color: #126b42; }
+
+input, textarea {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 16px;
+}
+
+button {
+  background: #126b42;
+  color: white;
+  padding: 13px;
+  border: 0;
+  border-radius: 8px;
+  width: 100%;
+  font-size: 16px;
+  margin: 6px 0;
+  cursor: pointer;
+}
+
+button.secondary { background: #555; }
+button.danger { background: #b3261e; }
+
+.produit {
+  border-bottom: 1px solid #ddd;
+  padding: 14px 0;
+  text-align: left;
+}
+
+.produit img {
+  max-width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.message {
+  padding: 10px;
+  margin: 10px 0;
+  background: #edf5ee;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+
+.cache { display: none; }
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SAHEL MARKET</h1>
+  <p>Le marché du Sahel à portée de main</p>
+  <p>Niger 🇳🇪</p>
+</header>
+
+<div class="card">
+  <h2>Bienvenue sur SAHEL MARKET</h2>
+  <p>Achetez et vendez facilement au Niger.</p>
+</div>
+
+<!-- ESPACE VENDEUR -->
+<div class="card">
+  <h2>Espace vendeur</h2>
+  <p>Développez votre commerce avec nous.</p>
+
+  <div id="connexionVendeur">
+    <h3>Créer un compte ou se connecter</h3>
+
+    <input type="tel"
+      id="telephoneVendeur"
+      placeholder="Votre numéro de téléphone">
+
+    <input type="password"
+      id="motDePasseVendeur"
+      placeholder="Votre mot de passe">
+
+    <button onclick="inscrireVendeur()">
+      Créer mon compte
+    </button>
+
+    <button onclick="connecterVendeur()">
+      Se connecter
+    </button>
+  </div>
+
+  <div id="tableauVendeur" class="cache">
+    <h3>Bienvenue dans votre espace vendeur !</h3>
+
+    <div id="messageVendeur" class="message"></div>
+
+    <h3>Ajouter un produit</h3>
+
+    <input type="hidden" id="produitId">
+
+    <input type="text"
+      id="nomProduit"
+      placeholder="Nom du produit">
+
+    <textarea
+      id="descriptionProduit"
+      placeholder="Description du produit"></textarea>
+
+    <input type="text"
+      id="categorieProduit"
+      placeholder="Catégorie">
+
+    <input type="number"
+      id="prixProduit"
+      placeholder="Prix en FCFA"
+      min="0">
+
+    <input type="number"
+      id="stockProduit"
+      placeholder="Quantité en stock"
+      min="0">
+
+    <input type="url"
+      id="imageProduit"
+      placeholder="Lien de l'image (facultatif)">
+
+    <button onclick="enregistrerProduit()">
+      Enregistrer le produit
+    </button>
+
+    <button class="secondary" onclick="annulerModification()">
+      Annuler la modification
+    </button>
+
+    <h3>Mes produits</h3>
+
+    <button onclick="chargerMesProduits()">
+      Actualiser mes produits
+    </button>
+
+    <div id="mesProduits"></div>
+
+    <button class="danger" onclick="deconnecterVendeur()">
+      Se déconnecter
+    </button>
+  </div>
+</div>
+
+<!-- ESPACE CLIENT -->
+<div class="card">
+  <h2>Espace client</h2>
+  <p>Découvrez les produits disponibles.</p>
+
+  <button onclick="chargerProduits()">
+    Découvrir les produits
+  </button>
+
+  <div id="catalogue"></div>
+</div>
+
+<footer>
+  <p>© 2026 SAHEL MARKET - Niger</p>
+</footer>
+
+<script>
+// CONNEXION SUPABASE
+
+const SUPABASE_URL =
+"https://mazzofkikkbjlkyroomf.supabase.co";
+
+const SUPABASE_ANON_KEY =
+"sb_publishable_W0o-WtIfOcs5-HYYMHeOcQ_Z4Wq05KW";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+let utilisateurVendeur = null;
+
+
+// EMAIL TECHNIQUE DU VENDEUR
+
+function obtenirEmailTechnique() {
+  const telephone = document
+    .getElementById("telephoneVendeur")
+    .value.trim();
+
+  const numero = telephone.replace(/\D/g, "");
+
+  return {
+    numero: numero,
+    email: "vendeur-" + numero + "@sahelmarket-login.com"
+  };
+}
+
+
+// INSCRIPTION VENDEUR
+
+async function inscrireVendeur() {
+  const { numero, email } = obtenirEmailTechnique();
+
+  const motDePasse = document
+    .getElementById("motDePasseVendeur")
+    .value;
+
+  if (!numero || !motDePasse) {
+    alert("Veuillez remplir les deux champs.");
+    return;
+  }
+
+  if (numero.length < 8 || numero.length > 15) {
+    alert("Veuillez vérifier votre numéro de téléphone.");
+    return;
+  }
+
+  if (motDePasse.length < 6) {
+    alert("Le mot de passe doit contenir au moins 6 caractères.");
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: motDePasse
+  });
+
+  if (error) {
+    alert("Erreur d'inscription : " + error.message);
+    return;
+  }
+
+  if (data.session && data.user) {
+    await afficherEspaceVendeur(data.user);
+    alert("Inscription réussie !");
+  } else {
+    alert("Compte créé ! Vous pouvez maintenant vous connecter.");
+  }
+}
+
+
+// CONNEXION VENDEUR
+
+async function connecterVendeur() {
+  const { numero, email } = obtenirEmailTechnique();
+
+  const motDePasse = document
+    .getElementById("motDePasseVendeur")
+    .value;
+
+  if (!numero || !motDePasse) {
+    alert("Veuillez remplir les deux champs.");
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: motDePasse
+  });
+
+  if (error) {
+    alert("Erreur de connexion : " + error.message);
+    return;
+  }
+
+  const { data, error: erreurUtilisateur } =
+    await supabaseClient.auth.getUser();
+
+  if (erreurUtilisateur || !data.user) {
+    alert("Impossible de récupérer le compte vendeur.");
+    return;
+  }
+
+  await afficherEspaceVendeur(data.user);
+  alert("Connexion réussie !");
+}
+
+
+// AFFICHER LE TABLEAU DE BORD
+
+async function afficherEspaceVendeur(user) {
+  utilisateurVendeur = user;
+
+  document.getElementById("connexionVendeur")
+    .classList.add("cache");
+
+  document.getElementById("tableauVendeur")
+    .classList.remove("cache");
+
+  document.getElementById("messageVendeur").textContent =
+    "Votre identifiant vendeur : " + user.id;
+
+  await chargerMesProduits();
+}
+
+
+// RESTAURER LA SESSION SI LE VENDEUR REVIENT
+
+async function verifierSession() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  if (data.session && data.session.user) {
+    await afficherEspaceVendeur(data.session.user);
+  }
+}
+
+
+// DECONNEXION
+
+async function deconnecterVendeur() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Erreur de déconnexion : " + error.message);
+    return;
+  }
+
+  utilisateurVendeur = null;
+
+  document.getElementById("tableauVendeur")
+    .classList.add("cache");
+
+  document.getElementById("connexionVendeur")
+    .classList.remove("cache");
+
+  alert("Vous êtes déconnecté.");
+}
+
+
+// ENREGISTRER UN PRODUIT
+
+async function enregistrerProduit() {
+  if (!utilisateurVendeur) {
+    alert("Veuillez vous connecter.");
+    return;
+  }
+
+  const nom = document.getElementById("nomProduit").value.trim();
+  const description = document.getElementById("descriptionProduit").value.trim();
+  const categorie = document.getElementById("categorieProduit").value.trim();
+
+  const prixTexte = document.getElementById("prixProduit").value;
+  const stockTexte = document.getElementById("stockProduit").value;
+
+  const prix = Number(prixTexte);
+  const stock = Number(stockTexte);
+
+  const image = document.getElementById("imageProduit").value.trim();
+  const produitId = document.getElementById("produitId").value;
+
+  if (!nom || !categorie || prixTexte === "" || stockTexte === "") {
+    alert("Veuillez remplir le nom, la catégorie, le prix et le stock.");
+    return;
+  }
+
+  if (!Number.isFinite(prix) || prix < 0 ||
+      !Number.isInteger(stock) || stock < 0) {
+    alert("Vérifiez le prix et la quantité.");
+    return;
+  }
+
+  const produit = {
+    name: nom,
+    description: description,
+    category: categorie,
+    price_xof: prix,
+    stock: stock,
+    image_url: image || null,
+    is_active: true
+  };
+
+  let resultat;
+
+  if (produitId) {
+    resultat = await supabaseClient
+      .from("products")
+      .update(produit)
+      .eq("id", produitId)
+      .eq("seller_id", utilisateurVendeur.id);
+  } else {
+    resultat = await supabaseClient
+      .from("products")
+      .insert([{
+        ...produit,
+        seller_id: utilisateurVendeur.id
+      }]);
+  }
+
+  if (resultat.error) {
+    alert("Erreur d'enregistrement : " + resultat.error.message);
+    return;
+  }
+
+  alert("Produit enregistré avec succès !");
+
+  annulerModification();
+
+  await chargerMesProduits();
+  await chargerProduits();
+}
+
+
+// CHARGER LES PRODUITS DU VENDEUR
+
+async function chargerMesProduits() {
+  const zone = document.getElementById("mesProduits");
+
+  if (!utilisateurVendeur) {
+    zone.textContent = "Veuillez vous connecter.";
+    return;
+  }
+
+  zone.textContent = "Chargement de vos produits...";
+
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("*")
+    .eq("seller_id", utilisateurVendeur.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    zone.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  zone.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    zone.textContent = "Vous n'avez pas encore ajouté de produit.";
+    return;
+  }
+
+  data.forEach(p => {
+    const bloc = document.createElement("div");
+    bloc.className = "produit";
+
+    const titre = document.createElement("h3");
+    titre.textContent = p.name || "Produit";
+
+    const prix = document.createElement("p");
+    prix.textContent = "Prix : " + p.price_xof + " FCFA";
+
+    const stock = document.createElement("p");
+    stock.textContent = "Stock : " + p.stock;
+
+    const modifier = document.createElement("button");
+    modifier.textContent = "Modifier";
+    modifier.onclick = () => preparerModification(p);
+
+    const supprimer = document.createElement("button");
+    supprimer.textContent = "Supprimer";
+    supprimer.className = "danger";
+    supprimer.onclick = () => supprimerProduit(p.id);
+
+    bloc.append(titre, prix, stock, modifier, supprimer);
+    zone.appendChild(bloc);
+  });
+}
+
+
+// PREPARER UNE MODIFICATION
+
+function preparerModification(p) {
+  document.getElementById("produitId").value = p.id;
+  document.getElementById("nomProduit").value = p.name || "";
+  document.getElementById("descriptionProduit").value = p.description || "";
+  document.getElementById("categorieProduit").value = p.category || "";
+  document.getElementById("prixProduit").value = p.price_xof ?? "";
+  document.getElementById("stockProduit").value = p.stock ?? "";
+  document.getElementById("imageProduit").value = p.image_url || "";
+
+  document.getElementById("messageVendeur").textContent =
+    "Modification du produit : " + (p.name || "");
+}
+
+
+// ANNULER UNE MODIFICATION
+
+function annulerModification() {
+  document.getElementById("produitId").value = "";
+  document.getElementById("nomProduit").value = "";
+  document.getElementById("descriptionProduit").value = "";
+  document.getElementById("categorieProduit").value = "";
+  document.getElementById("prixProduit").value = "";
+  document.getElementById("stockProduit").value = "";
+  document.getElementById("imageProduit").value = "";
+
+  document.getElementById("messageVendeur").textContent =
+    "Formulaire prêt pour un nouveau produit.";
+}
+
+
+// SUPPRIMER UN PRODUIT
+
+async function supprimerProduit(id) {
+  if (!utilisateurVendeur) {
+    alert("Veuillez vous connecter.");
+    return;
+  }
+
+  if (!confirm("Voulez-vous vraiment supprimer ce produit ?")) {
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("products")
+    .delete()
+    .eq("id", id)
+    .eq("seller_id", utilisateurVendeur.id);
+
+  if (error) {
+    alert("Erreur de suppression : " + error.message);
+    return;
+  }
+
+  alert("Produit supprimé.");
+
+  await chargerMesProduits();
+  await chargerProduits();
+}
+
+
+// CATALOGUE PUBLIC CLIENT
+
+async function chargerProduits() {
+  const catalogue = document.getElementById("catalogue");
+
+  catalogue.textContent = "Chargement des produits...";
+
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("*")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    catalogue.textContent =
+      "Erreur de chargement : " + error.message;
+    return;
+  }
+
+  catalogue.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    catalogue.textContent = "Aucun produit disponible.";
+    return;
+  }
+
+  data.forEach(p => {
+    const bloc = document.createElement("div");
+    bloc.className = "produit";
+
+    if (p.image_url) {
+      const image = document.createElement("img");
+      image.src = p.image_url;
+      image.alt = p.name || "Produit";
+      image.onerror = () => image.remove();
+      bloc.appendChild(image);
+    }
+
+    const titre = document.createElement("h3");
+    titre.textContent = p.name || "Produit";
+
+    const prix = document.createElement("p");
+    prix.textContent = "Prix : " + p.price_xof + " FCFA";
+
+    const categorie = document.createElement("p");
+    categorie.textContent =
+      "Catégorie : " + (p.category || "Non précisée");
+
+    const description = document.createElement("p");
+    description.textContent = p.description || "";
+
+    bloc.append(titre, prix, categorie, description);
+    catalogue.appendChild(bloc);
+  });
+}
+
+
+// INITIALISATION
+
+verifierSession();
+
+</script>
+
+</body>
+</html>
+
+
+
