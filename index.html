@@ -506,5 +506,254 @@ verifierSession();
 chargerProduits();
  afficherPanierClient();
 </script>
+ 
+<!-- PANIER CLIENT -->
+<div class="card" id="zonePanier">
+  <h2>Mon panier</h2>
+  <div id="contenuPanier">Votre panier est vide.</div>
+  <p><strong>Total : <span id="totalPanier">0</span> FCFA</strong></p>
+
+  <h3>Informations pour la livraison</h3>
+  <input type="text" id="nomClient" placeholder="Votre nom complet">
+  <input type="tel" id="telephoneClient" placeholder="Votre numéro de téléphone">
+  <textarea id="adresseClient" placeholder="Votre adresse de livraison"></textarea>
+
+  <button id="boutonCommande" onclick="envoyerCommande()">
+    Valider la commande
+  </button>
+  <p class="aide">Le paiement sera organisé à la livraison. La commande sera enregistrée en attente de confirmation.</p>
+</div>
+
+<script>
+// PANIER CLIENT SAHEL MARKET
+let panierClient = [];
+
+function ajouterAuPanier(produit) {
+  if (!produit || !produit.id) return;
+
+  const stock = Number(produit.stock) || 0;
+  if (stock < 1) {
+    alert("Ce produit est momentanément indisponible.");
+    return;
+  }
+
+  const existant = panierClient.find(item => item.id === produit.id);
+
+  if (existant) {
+    if (existant.quantite >= stock) {
+      alert("La quantité demandée dépasse le stock disponible.");
+      return;
+    }
+    existant.quantite++;
+  } else {
+    panierClient.push({
+      id: produit.id,
+      nom: produit.name,
+      prix: Number(produit.price_xof),
+      stock: stock,
+      quantite: 1
+    });
+  }
+
+  afficherPanierClient();
+  document.getElementById("zonePanier").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function afficherPanierClient() {
+  const zone = document.getElementById("contenuPanier");
+  const totalZone = document.getElementById("totalPanier");
+
+  zone.innerHTML = "";
+  let total = 0;
+
+  if (panierClient.length === 0) {
+    zone.textContent = "Votre panier est vide.";
+    totalZone.textContent = "0";
+    return;
+  }
+
+  panierClient.forEach(item => {
+    const ligne = document.createElement("div");
+    ligne.className = "produit";
+
+    const titre = document.createElement("strong");
+    titre.textContent = item.nom;
+
+    const prix = document.createElement("p");
+    prix.textContent = item.prix + " FCFA l'unité";
+
+    const quantite = document.createElement("p");
+    quantite.textContent = "Quantité : " + item.quantite;
+
+    const moins = document.createElement("button");
+    moins.textContent = "−";
+    moins.onclick = () => modifierQuantitePanier(item.id, -1);
+
+    const plus = document.createElement("button");
+    plus.textContent = "+";
+    plus.onclick = () => modifierQuantitePanier(item.id, 1);
+
+    const retirer = document.createElement("button");
+    retirer.textContent = "Retirer";
+    retirer.className = "danger";
+    retirer.onclick = () => retirerDuPanier(item.id);
+
+    ligne.append(titre, prix, quantite, moins, plus, retirer);
+    zone.appendChild(ligne);
+
+    total += item.prix * item.quantite;
+  });
+
+  totalZone.textContent = total.toLocaleString("fr-FR");
+}
+
+function modifierQuantitePanier(id, variation) {
+  const item = panierClient.find(p => p.id === id);
+  if (!item) return;
+
+  const nouvelleQuantite = item.quantite + variation;
+
+  if (nouvelleQuantite < 1) {
+    retirerDuPanier(id);
+    return;
+  }
+
+  if (nouvelleQuantite > item.stock) {
+    alert("Stock disponible insuffisant.");
+    return;
+  }
+
+  item.quantite = nouvelleQuantite;
+  afficherPanierClient();
+}
+
+function retirerDuPanier(id) {
+  panierClient = panierClient.filter(item => item.id !== id);
+  afficherPanierClient();
+}
+
+// AFFICHAGE DU CATALOGUE AVEC AJOUT AU PANIER
+async function chargerProduits() {
+  const catalogue = document.getElementById("catalogue");
+  catalogue.textContent = "Chargement des produits...";
+
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("*")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    catalogue.textContent = "Erreur de chargement : " + error.message;
+    return;
+  }
+
+  catalogue.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    catalogue.textContent = "Aucun produit disponible.";
+    return;
+  }
+
+  data.forEach(p => {
+    const bloc = document.createElement("div");
+    bloc.className = "produit";
+
+    if (p.image_url) {
+      const image = document.createElement("img");
+      image.src = p.image_url;
+      image.alt = p.name || "Produit";
+      image.onerror = () => image.remove();
+      bloc.appendChild(image);
+    }
+
+    const titre = document.createElement("h3");
+    titre.textContent = p.name || "Produit";
+
+    const prix = document.createElement("p");
+    prix.textContent = "Prix : " + p.price_xof + " FCFA";
+
+    const categorie = document.createElement("p");
+    categorie.textContent = "Catégorie : " + (p.category || "Non précisée");
+
+    const description = document.createElement("p");
+    description.textContent = p.description || "";
+
+    const stock = document.createElement("p");
+    stock.textContent = "Stock disponible : " + p.stock;
+
+    const bouton = document.createElement("button");
+    bouton.textContent = "Ajouter au panier";
+    bouton.disabled = Number(p.stock) < 1;
+    bouton.onclick = () => ajouterAuPanier(p);
+
+    bloc.append(titre, prix, categorie, description, stock, bouton);
+    catalogue.appendChild(bloc);
+  });
+}
+
+// ENREGISTREMENT DE LA COMMANDE
+async function envoyerCommande() {
+  if (panierClient.length === 0) {
+    alert("Votre panier est vide.");
+    return;
+  }
+
+  const nom = document.getElementById("nomClient").value.trim();
+  const telephone = document.getElementById("telephoneClient").value.trim();
+  const adresse = document.getElementById("adresseClient").value.trim();
+
+  if (!nom || !telephone || !adresse) {
+    alert("Veuillez remplir votre nom, votre téléphone et votre adresse.");
+    return;
+  }
+
+  const bouton = document.getElementById("boutonCommande");
+  bouton.disabled = true;
+  bouton.textContent = "Enregistrement en cours...";
+
+  try {
+    const articles = panierClient.map(item => ({
+      product_id: item.id,
+      quantity: item.quantite
+    }));
+
+    const { data, error } = await supabaseClient.rpc(
+      "place_customer_order",
+      {
+        p_customer_name: nom,
+        p_customer_phone: telephone,
+        p_delivery_address: adresse,
+        p_items: articles
+      }
+    );
+
+    if (error) throw error;
+
+    alert("Commande enregistrée avec succès ! Référence : " + data);
+
+    panierClient = [];
+    afficherPanierClient();
+
+    document.getElementById("nomClient").value = "";
+    document.getElementById("telephoneClient").value = "";
+    document.getElementById("adresseClient").value = "";
+
+    await chargerProduits();
+
+  } catch (erreur) {
+    console.error(erreur);
+    alert("La commande n'a pas pu être enregistrée : " + erreur.message);
+  } finally {
+    bouton.disabled = false;
+    bouton.textContent = "Valider la commande";
+  }
+}
+
+afficherPanierClient();
+</script>
 </body>
 </html>
+
