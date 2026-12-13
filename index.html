@@ -11,22 +11,36 @@ body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f2; color: #2
 header { background: #126b42; color: white; padding: 25px 15px; text-align: center; }
 .card { background: white; padding: 20px; margin: 18px auto; border-radius: 12px; max-width: 600px; width: 92%; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 h2, h3 { color: #126b42; }
-input, textarea { display: block; width: 100%; padding: 13px; margin: 10px 0; border: 1px solid #ccc; border-radius: 7px; font-size: 16px; background: white; }
+input, textarea, select {
+  display: block; width: 100%; padding: 13px; margin: 10px 0;
+  border: 1px solid #ccc; border-radius: 7px; font-size: 16px; background: white;
+}
 input[type="file"] { padding: 12px; }
-button { background: #126b42; color: white; padding: 13px; border: 0; border-radius: 8px; width: 100%; font-size: 16px; margin: 6px 0; cursor: pointer; }
+button {
+  background: #126b42; color: white; padding: 13px; border: 0;
+  border-radius: 8px; width: 100%; font-size: 16px; margin: 6px 0; cursor: pointer;
+}
 button.secondary { background: #555; }
 button.danger { background: #b3261e; }
 button:disabled { opacity: .6; cursor: wait; }
 .produit { border-bottom: 1px solid #ddd; padding: 14px 0; text-align: left; }
-.produit img { max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; display: block; margin: 8px 0; }
-#apercuImage { display: none; max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; margin: 10px 0; }
+.produit img {
+  max-width: 100%; max-height: 220px; object-fit: contain;
+  border-radius: 8px; display: block; margin: 8px 0;
+}
+#apercuImage {
+  display: none; max-width: 100%; max-height: 220px;
+  object-fit: contain; border-radius: 8px; margin: 10px 0;
+}
 .message { padding: 10px; margin: 10px 0; background: #edf5ee; border-radius: 7px; overflow-wrap: anywhere; }
 .cache { display: none; }
 footer { text-align: center; padding: 20px; color: #666; }
 .aide { color: #555; font-size: 14px; }
+.plan { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin: 10px 0; }
 </style>
 </head>
 <body>
+
 <header>
   <h1>SAHEL MARKET</h1>
   <p>Le marché du Sahel à portée de main</p>
@@ -45,8 +59,8 @@ footer { text-align: center; padding: 20px; color: #666; }
 
   <div id="connexionVendeur">
     <h3>Créer un compte ou se connecter</h3>
-    <input type="tel" id="telephoneVendeur" placeholder="Votre numéro de téléphone" autocomplete="tel">
-    <input type="password" id="motDePasseVendeur" placeholder="Votre mot de passe" autocomplete="current-password">
+    <input type="tel" id="telephoneVendeur" placeholder="Votre numéro de téléphone">
+    <input type="password" id="motDePasseVendeur" placeholder="Votre mot de passe">
     <button onclick="inscrireVendeur()">Créer mon compte</button>
     <button onclick="connecterVendeur()">Se connecter</button>
   </div>
@@ -54,8 +68,35 @@ footer { text-align: center; padding: 20px; color: #666; }
   <div id="tableauVendeur" class="cache">
     <h3>Bienvenue dans votre espace vendeur !</h3>
     <div id="messageVendeur" class="message"></div>
-    <h3>Ajouter un produit</h3>
 
+    <!-- ABONNEMENT VENDEUR -->
+    <div class="card" style="width:100%;margin:15px 0;">
+      <h2>Mon abonnement vendeur</h2>
+      <p>Choisissez votre formule d'abonnement.</p>
+
+      <div id="listePlans">Chargement des tarifs...</div>
+
+      <h3>Mode de paiement</h3>
+      <select id="methodePaiement">
+        <option value="mobile_money">Mobile Money</option>
+        <option value="mynita">Mynita</option>
+        <option value="avantages">Avantages</option>
+      </select>
+
+      <p class="aide">Après votre paiement, indiquez la référence de la transaction. Votre demande sera vérifiée manuellement.</p>
+      <input type="text" id="referenceTransaction" placeholder="Référence de la transaction">
+
+      <button id="boutonAbonnement" onclick="envoyerDemandeAbonnement()">
+        Envoyer ma demande d'abonnement
+      </button>
+
+      <h3>Mon abonnement et mes demandes</h3>
+      <div id="etatAbonnement" class="message">Chargement...</div>
+      <button class="secondary" onclick="chargerAbonnements()">Actualiser mes abonnements</button>
+    </div>
+
+    <!-- GESTION DES PRODUITS -->
+    <h3>Ajouter un produit</h3>
     <input type="hidden" id="produitId">
     <input type="text" id="nomProduit" placeholder="Nom du produit">
     <textarea id="descriptionProduit" placeholder="Description du produit"></textarea>
@@ -65,7 +106,7 @@ footer { text-align: center; padding: 20px; color: #666; }
 
     <label for="fichierImageProduit"><strong>Photo du produit (facultatif)</strong></label>
     <input type="file" id="fichierImageProduit" accept="image/*" onchange="previsualiserImage()">
-    <p class="aide">Choisis une photo dans ta galerie. Formats image acceptés. Taille maximale : 5 Mo.</p>
+    <p class="aide">Formats image acceptés. Taille maximale : 5 Mo.</p>
     <img id="apercuImage" alt="Aperçu de la photo du produit">
     <p id="statutImage" class="aide"></p>
 
@@ -75,6 +116,7 @@ footer { text-align: center; padding: 20px; color: #666; }
     <h3>Mes produits</h3>
     <button onclick="chargerMesProduits()">Actualiser mes produits</button>
     <div id="mesProduits"></div>
+
     <button class="danger" onclick="deconnecterVendeur()">Se déconnecter</button>
   </div>
 </div>
@@ -85,6 +127,21 @@ footer { text-align: center; padding: 20px; color: #666; }
   <p>Découvrez les produits disponibles.</p>
   <button onclick="chargerProduits()">Découvrir les produits</button>
   <div id="catalogue"></div>
+</div>
+
+<!-- PANIER CLIENT -->
+<div class="card" id="zonePanier">
+  <h2>Mon panier</h2>
+  <div id="contenuPanier">Votre panier est vide.</div>
+  <p><strong>Total : <span id="totalPanier">0</span> FCFA</strong></p>
+
+  <h3>Informations pour la livraison</h3>
+  <input type="text" id="nomClient" placeholder="Votre nom complet">
+  <input type="tel" id="telephoneClient" placeholder="Votre numéro de téléphone">
+  <textarea id="adresseClient" placeholder="Votre adresse de livraison"></textarea>
+
+  <button id="boutonCommande" onclick="envoyerCommande()">Valider la commande</button>
+  <p class="aide">Le paiement sera organisé à la livraison. La commande sera enregistrée en attente de confirmation.</p>
 </div>
 
 <footer><p>© 2026 SAHEL MARKET - Niger</p></footer>
@@ -99,7 +156,10 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 let utilisateurVendeur = null;
 let imageUrlActuelle = null;
 let urlApercuTemporaire = null;
+let panierClient = [];
+let plansDisponibles = [];
 
+// IDENTIFIANT VENDEUR
 function obtenirEmailTechnique() {
   const telephone = document.getElementById("telephoneVendeur").value.trim();
   const numero = telephone.replace(/\D/g, "");
@@ -127,11 +187,16 @@ async function inscrireVendeur() {
     return;
   }
 
-  const { data, error } = await supabaseClient.auth.signUp({ email, password: motDePasse });
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password: motDePasse
+  });
+
   if (error) {
     alert("Erreur d'inscription : " + error.message);
     return;
   }
+
   if (data.session && data.user) {
     await afficherEspaceVendeur(data.user);
     alert("Inscription réussie !");
@@ -149,53 +214,253 @@ async function connecterVendeur() {
     alert("Veuillez remplir les deux champs.");
     return;
   }
-  const { error } = await supabaseClient.auth.signInWithPassword({ email, password: motDePasse });
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password: motDePasse
+  });
+
   if (error) {
     alert("Erreur de connexion : " + error.message);
     return;
   }
 
   const { data, error: erreurUtilisateur } = await supabaseClient.auth.getUser();
+
   if (erreurUtilisateur || !data.user) {
     alert("Impossible de récupérer le compte vendeur.");
     return;
   }
+
   await afficherEspaceVendeur(data.user);
   alert("Connexion réussie !");
 }
 
+// AFFICHER ESPACE VENDEUR
 async function afficherEspaceVendeur(user) {
   utilisateurVendeur = user;
   document.getElementById("connexionVendeur").classList.add("cache");
   document.getElementById("tableauVendeur").classList.remove("cache");
-  document.getElementById("messageVendeur").textContent = "Votre identifiant vendeur : " + user.id;
+  document.getElementById("messageVendeur").textContent =
+    "Votre identifiant vendeur : " + user.id;
+
+  await chargerAbonnements();
   await chargerMesProduits();
 }
 
+// VERIFIER SESSION
 async function verifierSession() {
   const { data, error } = await supabaseClient.auth.getSession();
+
   if (error) {
     console.error(error);
     return;
   }
+
   if (data.session && data.session.user) {
     await afficherEspaceVendeur(data.session.user);
   }
 }
 
+// DECONNEXION
 async function deconnecterVendeur() {
   const { error } = await supabaseClient.auth.signOut();
+
   if (error) {
     alert("Erreur de déconnexion : " + error.message);
     return;
   }
+
   utilisateurVendeur = null;
   document.getElementById("tableauVendeur").classList.add("cache");
   document.getElementById("connexionVendeur").classList.remove("cache");
   alert("Vous êtes déconnecté.");
 }
 
-// APERÇU DE LA PHOTO CHOISIE
+// CHARGER LES ABONNEMENTS
+async function chargerAbonnements() {
+  if (!utilisateurVendeur) return;
+
+  const zonePlans = document.getElementById("listePlans");
+  const zoneEtat = document.getElementById("etatAbonnement");
+
+  zonePlans.textContent = "Chargement des tarifs...";
+  zoneEtat.textContent = "Chargement de vos demandes...";
+
+  const { data: plans, error: erreurPlans } = await supabaseClient
+    .from("plans")
+    .select("id, name, price_xof, duration_days");
+
+  if (erreurPlans) {
+    zonePlans.textContent = "Erreur de chargement des tarifs : " + erreurPlans.message;
+    return;
+  }
+
+  plansDisponibles = plans || [];
+  zonePlans.innerHTML = "";
+
+  if (plansDisponibles.length === 0) {
+    zonePlans.textContent = "Aucune formule d'abonnement disponible.";
+    return;
+  }
+
+  plansDisponibles.forEach(plan => {
+    const bloc = document.createElement("div");
+    bloc.className = "plan";
+
+    const titre = document.createElement("strong");
+    titre.textContent = plan.name;
+
+    const prix = document.createElement("p");
+    prix.textContent = Number(plan.price_xof).toLocaleString("fr-FR") + " FCFA";
+
+    const duree = document.createElement("p");
+    duree.textContent = "Durée : " + plan.duration_days + " jours";
+
+    const choix = document.createElement("input");
+    choix.type = "radio";
+    choix.name = "planAbonnement";
+    choix.value = plan.id;
+    choix.style.display = "inline-block";
+    choix.style.width = "auto";
+    choix.style.marginRight = "8px";
+
+    const label = document.createElement("label");
+    label.textContent = "Choisir cette formule";
+    label.prepend(choix);
+
+    bloc.append(titre, prix, duree, label);
+    zonePlans.appendChild(bloc);
+  });
+
+  const { data: demandes, error: erreurDemandes } = await supabaseClient
+    .from("payment_requests")
+    .select("id, plan_id, method, amount_xof, transaction_reference, status, created_at")
+    .eq("seller_id", utilisateurVendeur.id)
+    .order("created_at", { ascending: false });
+
+  if (erreurDemandes) {
+    zoneEtat.textContent = "Erreur de chargement des demandes : " + erreurDemandes.message;
+    return;
+  }
+
+  const { data: abonnements, error: erreurAbonnements } = await supabaseClient
+    .from("subscriptions")
+    .select("id, plan_id, status, starts_at, ends_at, created_at")
+    .eq("seller_id", utilisateurVendeur.id)
+    .order("created_at", { ascending: false });
+
+  if (erreurAbonnements) {
+    zoneEtat.textContent = "Erreur de chargement des abonnements : " + erreurAbonnements.message;
+    return;
+  }
+
+  zoneEtat.innerHTML = "";
+
+  const titreActif = document.createElement("h3");
+  titreActif.textContent = "Mes abonnements";
+  zoneEtat.appendChild(titreActif);
+
+  if (!abonnements || abonnements.length === 0) {
+    const texte = document.createElement("p");
+    texte.textContent = "Aucun abonnement activé pour le moment.";
+    zoneEtat.appendChild(texte);
+  } else {
+    abonnements.forEach(abonnement => {
+      const ligne = document.createElement("p");
+      const plan = plansDisponibles.find(p => p.id === abonnement.plan_id);
+      const nomPlan = plan ? plan.name : abonnement.plan_id;
+      ligne.textContent = nomPlan + " — Statut : " + abonnement.status +
+        (abonnement.ends_at ? " — Fin : " + new Date(abonnement.ends_at).toLocaleDateString("fr-FR") : "");
+      zoneEtat.appendChild(ligne);
+    });
+  }
+
+  const titreDemandes = document.createElement("h3");
+  titreDemandes.textContent = "Mes demandes de paiement";
+  zoneEtat.appendChild(titreDemandes);
+
+  if (!demandes || demandes.length === 0) {
+    const texte = document.createElement("p");
+    texte.textContent = "Aucune demande de paiement envoyée.";
+    zoneEtat.appendChild(texte);
+  } else {
+    demandes.forEach(demande => {
+      const ligne = document.createElement("p");
+      const plan = plansDisponibles.find(p => p.id === demande.plan_id);
+      const nomPlan = plan ? plan.name : demande.plan_id;
+
+      ligne.textContent =
+        nomPlan + " — " +
+        Number(demande.amount_xof).toLocaleString("fr-FR") +
+        " FCFA — " + demande.method +
+        " — Référence : " + demande.transaction_reference +
+        " — Statut : " + demande.status;
+
+      zoneEtat.appendChild(ligne);
+    });
+  }
+}
+
+// ENVOYER UNE DEMANDE D'ABONNEMENT
+async function envoyerDemandeAbonnement() {
+  if (!utilisateurVendeur) {
+    alert("Veuillez vous connecter.");
+    return;
+  }
+
+  const choix = document.querySelector('input[name="planAbonnement"]:checked');
+  const methode = document.getElementById("methodePaiement").value;
+  const reference = document.getElementById("referenceTransaction").value.trim();
+
+  if (!choix) {
+    alert("Veuillez choisir une formule d'abonnement.");
+    return;
+  }
+
+  if (!reference) {
+    alert("Veuillez saisir la référence de votre transaction.");
+    return;
+  }
+
+  const plan = plansDisponibles.find(p => p.id === choix.value);
+
+  if (!plan) {
+    alert("Formule introuvable. Actualisez les tarifs.");
+    return;
+  }
+
+  const bouton = document.getElementById("boutonAbonnement");
+  bouton.disabled = true;
+  bouton.textContent = "Envoi en cours...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("payment_requests")
+      .insert([{
+        seller_id: utilisateurVendeur.id,
+        plan_id: plan.id,
+        method: methode,
+        amount_xof: plan.price_xof,
+        transaction_reference: reference
+      }]);
+
+    if (error) throw error;
+
+    alert("Votre demande de paiement a été envoyée. Elle sera vérifiée manuellement.");
+    document.getElementById("referenceTransaction").value = "";
+    await chargerAbonnements();
+
+  } catch (erreur) {
+    console.error(erreur);
+    alert("Erreur : " + (erreur.message || "Impossible d'envoyer la demande."));
+  } finally {
+    bouton.disabled = false;
+    bouton.textContent = "Envoyer ma demande d'abonnement";
+  }
+}
+
+// APERÇU PHOTO
 function previsualiserImage() {
   const fichier = document.getElementById("fichierImageProduit").files[0];
   const apercu = document.getElementById("apercuImage");
@@ -205,21 +470,24 @@ function previsualiserImage() {
     URL.revokeObjectURL(urlApercuTemporaire);
     urlApercuTemporaire = null;
   }
+
   if (!fichier) {
     apercu.style.display = imageUrlActuelle ? "block" : "none";
     apercu.src = imageUrlActuelle || "";
     statut.textContent = "";
     return;
   }
+
   if (!fichier.type.startsWith("image/")) {
     document.getElementById("fichierImageProduit").value = "";
     statut.textContent = "Choisis un fichier image.";
     apercu.style.display = "none";
     return;
   }
+
   if (fichier.size > 5 * 1024 * 1024) {
     document.getElementById("fichierImageProduit").value = "";
-    statut.textContent = "La photo dépasse 5 Mo. Choisis une image plus légère.";
+    statut.textContent = "La photo dépasse 5 Mo.";
     apercu.style.display = "none";
     return;
   }
@@ -230,20 +498,21 @@ function previsualiserImage() {
   statut.textContent = "Photo sélectionnée : " + fichier.name;
 }
 
-// ENVOI DE LA PHOTO DANS SUPABASE STORAGE
+// TELEVERSEMENT PHOTO
 async function televerserPhoto(fichier) {
   if (!utilisateurVendeur) throw new Error("Vendeur non connecté.");
-  if (!fichier.type.startsWith("image/")) throw new Error("Le fichier choisi n'est pas une image.");
+  if (!fichier.type.startsWith("image/")) throw new Error("Le fichier n'est pas une image.");
   if (fichier.size > 5 * 1024 * 1024) throw new Error("La photo doit faire 5 Mo maximum.");
 
-  const extensionSelonType = {
+  const extensions = {
     "image/jpeg": "jpg",
     "image/png": "png",
     "image/webp": "webp",
     "image/gif": "gif",
     "image/avif": "avif"
   };
-  const extension = extensionSelonType[fichier.type] || "jpg";
+
+  const extension = extensions[fichier.type] || "jpg";
   const nomFichier = Date.now() + "-" + Math.random().toString(36).slice(2, 10) + "." + extension;
   const chemin = utilisateurVendeur.id + "/" + nomFichier;
 
@@ -258,7 +527,11 @@ async function televerserPhoto(fichier) {
   if (error) throw error;
 
   const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(chemin);
-  if (!data || !data.publicUrl) throw new Error("Impossible de créer le lien public de la photo.");
+
+  if (!data || !data.publicUrl) {
+    throw new Error("Impossible de créer le lien public de la photo.");
+  }
+
   return data.publicUrl;
 }
 
@@ -284,10 +557,12 @@ async function enregistrerProduit() {
     alert("Veuillez remplir le nom, la catégorie, le prix et le stock.");
     return;
   }
+
   if (!Number.isFinite(prix) || prix < 0 || !Number.isInteger(stock) || stock < 0) {
     alert("Vérifiez le prix et la quantité.");
     return;
   }
+
   if (fichier && (!fichier.type.startsWith("image/") || fichier.size > 5 * 1024 * 1024)) {
     alert("Choisis une image valide de 5 Mo maximum.");
     return;
@@ -295,8 +570,10 @@ async function enregistrerProduit() {
 
   bouton.disabled = true;
   bouton.textContent = "Enregistrement en cours...";
+
   try {
     let imageUrl = imageUrlActuelle;
+
     if (fichier) {
       document.getElementById("statutImage").textContent = "Envoi de la photo...";
       imageUrl = await televerserPhoto(fichier);
@@ -313,6 +590,7 @@ async function enregistrerProduit() {
     };
 
     let resultat;
+
     if (produitId) {
       resultat = await supabaseClient
         .from("products")
@@ -331,6 +609,7 @@ async function enregistrerProduit() {
     annulerModification();
     await chargerMesProduits();
     await chargerProduits();
+
   } catch (erreur) {
     console.error(erreur);
     alert("Erreur : " + (erreur.message || "L'enregistrement du produit a échoué."));
@@ -343,12 +622,14 @@ async function enregistrerProduit() {
 // CHARGER LES PRODUITS DU VENDEUR
 async function chargerMesProduits() {
   const zone = document.getElementById("mesProduits");
+
   if (!utilisateurVendeur) {
     zone.textContent = "Veuillez vous connecter.";
     return;
   }
 
   zone.textContent = "Chargement de vos produits...";
+
   const { data, error } = await supabaseClient
     .from("products")
     .select("*")
@@ -359,7 +640,9 @@ async function chargerMesProduits() {
     zone.textContent = "Erreur : " + error.message;
     return;
   }
+
   zone.innerHTML = "";
+
   if (!data || data.length === 0) {
     zone.textContent = "Vous n'avez pas encore ajouté de produit.";
     return;
@@ -368,6 +651,7 @@ async function chargerMesProduits() {
   data.forEach(p => {
     const bloc = document.createElement("div");
     bloc.className = "produit";
+
     if (p.image_url) {
       const image = document.createElement("img");
       image.src = p.image_url;
@@ -375,25 +659,31 @@ async function chargerMesProduits() {
       image.onerror = () => image.remove();
       bloc.appendChild(image);
     }
+
     const titre = document.createElement("h3");
     titre.textContent = p.name || "Produit";
+
     const prix = document.createElement("p");
     prix.textContent = "Prix : " + p.price_xof + " FCFA";
+
     const stock = document.createElement("p");
     stock.textContent = "Stock : " + p.stock;
+
     const modifier = document.createElement("button");
     modifier.textContent = "Modifier";
     modifier.onclick = () => preparerModification(p);
+
     const supprimer = document.createElement("button");
     supprimer.textContent = "Supprimer";
     supprimer.className = "danger";
     supprimer.onclick = () => supprimerProduit(p.id);
+
     bloc.append(titre, prix, stock, modifier, supprimer);
     zone.appendChild(bloc);
   });
 }
 
-// PREPARER UNE MODIFICATION
+// PREPARER MODIFICATION
 function preparerModification(p) {
   document.getElementById("produitId").value = p.id;
   document.getElementById("nomProduit").value = p.name || "";
@@ -401,19 +691,28 @@ function preparerModification(p) {
   document.getElementById("categorieProduit").value = p.category || "";
   document.getElementById("prixProduit").value = p.price_xof ?? "";
   document.getElementById("stockProduit").value = p.stock ?? "";
+
   imageUrlActuelle = p.image_url || null;
   document.getElementById("fichierImageProduit").value = "";
+
   const apercu = document.getElementById("apercuImage");
   apercu.src = imageUrlActuelle || "";
   apercu.style.display = imageUrlActuelle ? "block" : "none";
+
   document.getElementById("statutImage").textContent = imageUrlActuelle
     ? "Photo actuelle conservée si tu ne choisis pas une nouvelle photo."
     : "Aucune photo enregistrée pour ce produit.";
-  document.getElementById("messageVendeur").textContent = "Modification du produit : " + (p.name || "");
-  document.getElementById("nomProduit").scrollIntoView({ behavior: "smooth", block: "center" });
+
+  document.getElementById("messageVendeur").textContent =
+    "Modification du produit : " + (p.name || "");
+
+  document.getElementById("nomProduit").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
 }
 
-// ANNULER UNE MODIFICATION
+// ANNULER MODIFICATION
 function annulerModification() {
   document.getElementById("produitId").value = "";
   document.getElementById("nomProduit").value = "";
@@ -422,24 +721,30 @@ function annulerModification() {
   document.getElementById("prixProduit").value = "";
   document.getElementById("stockProduit").value = "";
   document.getElementById("fichierImageProduit").value = "";
+
   imageUrlActuelle = null;
+
   const apercu = document.getElementById("apercuImage");
   apercu.removeAttribute("src");
   apercu.style.display = "none";
+
   if (urlApercuTemporaire) {
     URL.revokeObjectURL(urlApercuTemporaire);
     urlApercuTemporaire = null;
   }
+
   document.getElementById("statutImage").textContent = "";
-  document.getElementById("messageVendeur").textContent = "Formulaire prêt pour un nouveau produit.";
+  document.getElementById("messageVendeur").textContent =
+    "Formulaire prêt pour un nouveau produit.";
 }
 
-// SUPPRIMER UN PRODUIT
+// SUPPRIMER PRODUIT
 async function supprimerProduit(id) {
   if (!utilisateurVendeur) {
     alert("Veuillez vous connecter.");
     return;
   }
+
   if (!confirm("Voulez-vous vraiment supprimer ce produit ?")) return;
 
   const { error } = await supabaseClient
@@ -452,85 +757,18 @@ async function supprimerProduit(id) {
     alert("Erreur de suppression : " + error.message);
     return;
   }
+
   alert("Produit supprimé.");
   await chargerMesProduits();
   await chargerProduits();
 }
 
-// CATALOGUE PUBLIC CLIENT
-async function chargerProduits() {
-  const catalogue = document.getElementById("catalogue");
-  catalogue.textContent = "Chargement des produits...";
-  const { data, error } = await supabaseClient
-    .from("products")
-    .select("*")
-    .eq("is_active", true)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    catalogue.textContent = "Erreur de chargement : " + error.message;
-    return;
-  }
-  catalogue.innerHTML = "";
-  if (!data || data.length === 0) {
-    catalogue.textContent = "Aucun produit disponible.";
-    return;
-  }
-
-  data.forEach(p => {
-    const bloc = document.createElement("div");
-    bloc.className = "produit";
-    if (p.image_url) {
-      const image = document.createElement("img");
-      image.src = p.image_url;
-      image.alt = p.name || "Produit";
-      image.onerror = () => image.remove();
-      bloc.appendChild(image);
-    }
-    const titre = document.createElement("h3");
-    titre.textContent = p.name || "Produit";
-    const prix = document.createElement("p");
-    prix.textContent = "Prix : " + p.price_xof + " FCFA";
-    const categorie = document.createElement("p");
-    categorie.textContent = "Catégorie : " + (p.category || "Non précisée");
-    const description = document.createElement("p");
-    description.textContent = p.description || "";
-    bloc.append(titre, prix, categorie, description);
-    catalogue.appendChild(bloc);
-  });
-}
-
-// INITIALISATION
-verifierSession();
-chargerProduits();
- afficherPanierClient();
-</script>
- 
-<!-- PANIER CLIENT -->
-<div class="card" id="zonePanier">
-  <h2>Mon panier</h2>
-  <div id="contenuPanier">Votre panier est vide.</div>
-  <p><strong>Total : <span id="totalPanier">0</span> FCFA</strong></p>
-
-  <h3>Informations pour la livraison</h3>
-  <input type="text" id="nomClient" placeholder="Votre nom complet">
-  <input type="tel" id="telephoneClient" placeholder="Votre numéro de téléphone">
-  <textarea id="adresseClient" placeholder="Votre adresse de livraison"></textarea>
-
-  <button id="boutonCommande" onclick="envoyerCommande()">
-    Valider la commande
-  </button>
-  <p class="aide">Le paiement sera organisé à la livraison. La commande sera enregistrée en attente de confirmation.</p>
-</div>
-
-<script>
-// PANIER CLIENT SAHEL MARKET
-let panierClient = [];
-
+// AJOUTER AU PANIER
 function ajouterAuPanier(produit) {
   if (!produit || !produit.id) return;
 
   const stock = Number(produit.stock) || 0;
+
   if (stock < 1) {
     alert("Ce produit est momentanément indisponible.");
     return;
@@ -555,11 +793,13 @@ function ajouterAuPanier(produit) {
   }
 
   afficherPanierClient();
+
   document.getElementById("zonePanier").scrollIntoView({
     behavior: "smooth"
   });
 }
 
+// AFFICHER PANIER
 function afficherPanierClient() {
   const zone = document.getElementById("contenuPanier");
   const totalZone = document.getElementById("totalPanier");
@@ -608,6 +848,7 @@ function afficherPanierClient() {
   totalZone.textContent = total.toLocaleString("fr-FR");
 }
 
+// MODIFIER QUANTITE
 function modifierQuantitePanier(id, variation) {
   const item = panierClient.find(p => p.id === id);
   if (!item) return;
@@ -628,12 +869,13 @@ function modifierQuantitePanier(id, variation) {
   afficherPanierClient();
 }
 
+// RETIRER DU PANIER
 function retirerDuPanier(id) {
   panierClient = panierClient.filter(item => item.id !== id);
   afficherPanierClient();
 }
 
-// AFFICHAGE DU CATALOGUE AVEC AJOUT AU PANIER
+// CATALOGUE PUBLIC AVEC PANIER
 async function chargerProduits() {
   const catalogue = document.getElementById("catalogue");
   catalogue.textContent = "Chargement des produits...";
@@ -693,7 +935,7 @@ async function chargerProduits() {
   });
 }
 
-// ENREGISTREMENT DE LA COMMANDE
+// ENREGISTRER LA COMMANDE
 async function envoyerCommande() {
   if (panierClient.length === 0) {
     alert("Votre panier est vide.");
@@ -751,8 +993,11 @@ async function envoyerCommande() {
   }
 }
 
+// INITIALISATION
 afficherPanierClient();
+verifierSession();
+chargerProduits();
+
 </script>
 </body>
 </html>
-
