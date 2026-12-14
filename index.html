@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -37,6 +38,11 @@ button:disabled { opacity: .6; cursor: wait; }
 footer { text-align: center; padding: 20px; color: #666; }
 .aide { color: #555; font-size: 14px; }
 .plan { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin: 10px 0; }
+.instructions-paiement {
+  background: #edf5ee; border-left: 4px solid #126b42;
+  padding: 12px; margin: 12px 0; border-radius: 6px;
+}
+.numero-paiement { font-size: 21px; font-weight: bold; color: #126b42; }
 </style>
 </head>
 <body>
@@ -77,31 +83,23 @@ footer { text-align: center; padding: 20px; color: #666; }
       <div id="listePlans">Chargement des tarifs...</div>
 
       <h3>Mode de paiement</h3>
-      
-      <select id="methodePaiement">
-        <option value="mobile_money">Mobile Money</option>
+      <select id="methodePaiement" onchange="afficherInstructionsPaiement()">
         <option value="mynita">Mynita</option>
-        <option value="avantages">Avantages</option>
+        <option value="mobile_money">Airtel Money</option>
+        <option value="visa">Carte Visa</option>
       </select>
 
-      <p class="aide">Après votre paiement, indiquez la référence de la transaction. Votre demande sera vérifiée manuellement.</p>
+      <div id="instructionsPaiement" class="instructions-paiement">
+        Sélectionnez un mode de paiement.
+      </div>
+
+      <p class="aide">
+        Après avoir effectué votre transfert, envoyez votre demande.
+        Elle sera enregistrée en attente et vérifiée manuellement.
+        Votre abonnement sera activé après confirmation de la réception du paiement.
+      </p>
 
       <button id="boutonAbonnement" onclick="envoyerDemandeAbonnement()">
-        // AFFICHER LES INSTRUCTIONS DE PAIEMENT
-function afficherInstructionsPaiement() {
-  const methode = document.getElementById("methodePaiement").value;
-  const zone = document.getElementById("instructionsPaiement");
-
-  if (methode === "mynita") {
-    zone.textContent =
-      "Effectuez votre paiement Mynita au numéro bénéficiaire : +227 97 00 47 00. Votre demande sera vérifiée manuellement.";
-  } else if (methode === "mobile_money") {
-    zone.textContent =
-      "Effectuez votre paiement Airtel Money au numéro bénéficiaire : +227 97 00 47 00. Votre demande sera vérifiée manuellement.";
-  } else if (methode === "visa") {
-    zone.textContent =
-      "Le paiement par carte Visa nationale ou internationale sera disponible après l'intégration de la passerelle bancaire. Ce mode n'est pas encore activé.";
-  }
         Envoyer ma demande d'abonnement
       </button>
 
@@ -166,7 +164,12 @@ function afficherInstructionsPaiement() {
 const SUPABASE_URL = "https://mazzofkikkbjlkyroomf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_W0o-WtIfOcs5-HYYMHeOcQ_Z4Wq05KW";
 const STORAGE_BUCKET = "products-images";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const NUMERO_BENEFICIAIRE = "+227 97 00 47 00";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
 
 let utilisateurVendeur = null;
 let imageUrlActuelle = null;
@@ -174,10 +177,40 @@ let urlApercuTemporaire = null;
 let panierClient = [];
 let plansDisponibles = [];
 
+// AFFICHER LES INSTRUCTIONS DE PAIEMENT
+function afficherInstructionsPaiement() {
+  const methode = document.getElementById("methodePaiement").value;
+  const zone = document.getElementById("instructionsPaiement");
+
+  if (methode === "mynita") {
+    zone.innerHTML = `
+      <strong>Paiement par Mynita</strong>
+      <p>Effectuez votre transfert vers le numéro bénéficiaire :</p>
+      <p class="numero-paiement">${NUMERO_BENEFICIAIRE}</p>
+      <p>Après le transfert, revenez ici et envoyez votre demande d'abonnement.</p>
+    `;
+  } else if (methode === "mobile_money") {
+    zone.innerHTML = `
+      <strong>Paiement par Airtel Money</strong>
+      <p>Effectuez votre transfert vers le numéro bénéficiaire :</p>
+      <p class="numero-paiement">${NUMERO_BENEFICIAIRE}</p>
+      <p>Après le transfert, revenez ici et envoyez votre demande d'abonnement.</p>
+    `;
+  } else if (methode === "visa") {
+    zone.innerHTML = `
+      <strong>Paiement par Carte Visa</strong>
+      <p>Cartes nationales et internationales.</p>
+      <p><strong>Service en cours de mise en place.</strong></p>
+      <p>Le paiement par carte ne sera disponible qu'après l'intégration d'une passerelle bancaire sécurisée.</p>
+    `;
+  }
+}
+
 // IDENTIFIANT VENDEUR
 function obtenirEmailTechnique() {
   const telephone = document.getElementById("telephoneVendeur").value.trim();
   const numero = telephone.replace(/\D/g, "");
+
   return {
     numero,
     email: "vendeur-" + numero + "@sahelmarket-login.com"
@@ -193,10 +226,12 @@ async function inscrireVendeur() {
     alert("Veuillez remplir les deux champs.");
     return;
   }
+
   if (numero.length < 8 || numero.length > 15) {
     alert("Veuillez vérifier votre numéro de téléphone.");
     return;
   }
+
   if (motDePasse.length < 6) {
     alert("Le mot de passe doit contenir au moins 6 caractères.");
     return;
@@ -259,6 +294,7 @@ async function afficherEspaceVendeur(user) {
   document.getElementById("messageVendeur").textContent =
     "Votre identifiant vendeur : " + user.id;
 
+  afficherInstructionsPaiement();
   await chargerAbonnements();
   await chargerMesProduits();
 }
@@ -385,8 +421,12 @@ async function chargerAbonnements() {
       const ligne = document.createElement("p");
       const plan = plansDisponibles.find(p => p.id === abonnement.plan_id);
       const nomPlan = plan ? plan.name : abonnement.plan_id;
+
       ligne.textContent = nomPlan + " — Statut : " + abonnement.status +
-        (abonnement.ends_at ? " — Fin : " + new Date(abonnement.ends_at).toLocaleDateString("fr-FR") : "");
+        (abonnement.ends_at
+          ? " — Fin : " + new Date(abonnement.ends_at).toLocaleDateString("fr-FR")
+          : "");
+
       zoneEtat.appendChild(ligne);
     });
   }
@@ -409,7 +449,6 @@ async function chargerAbonnements() {
         nomPlan + " — " +
         Number(demande.amount_xof).toLocaleString("fr-FR") +
         " FCFA — " + demande.method +
-        " — Référence : " + demande.transaction_reference +
         " — Statut : " + demande.status;
 
       zoneEtat.appendChild(ligne);
@@ -417,7 +456,8 @@ async function chargerAbonnements() {
   }
 }
 
-// ENVOYER UNE DEMANDE D'ABONNEMENT
+// ENVOYER UNE DEMANDE D'ABONNEMENT SANS REFERENCE
+async function envoyerDemandeAbonnement() {
   if (!utilisateurVendeur) {
     alert("Veuillez vous connecter.");
     return;
@@ -425,18 +465,16 @@ async function chargerAbonnements() {
 
   const choix = document.querySelector('input[name="planAbonnement"]:checked');
   const methode = document.getElementById("methodePaiement").value;
-  const reference = document.getElementById("referenceTransaction").value.trim();
 
   if (!choix) {
     alert("Veuillez choisir une formule d'abonnement.");
     return;
   }
 
-  ligne.textContent =
-  nomPlan + " — " +
-  Number(demande.amount_xof).toLocaleString("fr-FR") +
-  " FCFA — " + demande.method +
-  " — Statut : " + demande.status;
+  if (methode === "visa") {
+    alert("Le paiement par Carte Visa n'est pas encore activé. Ce service sera disponible après l'intégration d'une passerelle bancaire.");
+    return;
+  }
 
   const plan = plansDisponibles.find(p => p.id === choix.value);
 
@@ -457,13 +495,17 @@ async function chargerAbonnements() {
         plan_id: plan.id,
         method: methode,
         amount_xof: plan.price_xof,
-        transaction_reference: reference
+        transaction_reference: null,
+        receiver_phone: " +227 97 00 47 00".trim()
       }]);
 
     if (error) throw error;
 
-    alert("Votre demande de paiement a été envoyée. Elle sera vérifiée manuellement.");
-    document.getElementById("referenceTransaction").value = "";
+    alert(
+      "Votre demande d'abonnement a été enregistrée en attente de vérification. " +
+      "Votre abonnement sera activé après confirmation de la réception du paiement."
+    );
+
     await chargerAbonnements();
 
   } catch (erreur) {
@@ -474,6 +516,7 @@ async function chargerAbonnements() {
     bouton.textContent = "Envoyer ma demande d'abonnement";
   }
 }
+
 // APERÇU PHOTO
 function previsualiserImage() {
   const fichier = document.getElementById("fichierImageProduit").files[0];
@@ -1008,25 +1051,9 @@ async function envoyerCommande() {
 }
 
 // INITIALISATION
-  afficherInstructionsPaiement();
 afficherPanierClient();
+afficherInstructionsPaiement();
 verifierSession();
-  // AFFICHER LES INSTRUCTIONS DE PAIEMENT
-function afficherInstructionsPaiement() {
-  const methode = document.getElementById("methodePaiement").value;
-  const zone = document.getElementById("instructionsPaiement");
-
-  if (methode === "mynita") {
-    zone.textContent =
-      "Effectuez votre paiement Mynita au +227 97 00 47 00. Votre demande sera vérifiée manuellement.";
-  } else if (methode === "mobile_money") {
-    zone.textContent =
-      "Effectuez votre paiement Airtel Money au +227 97 00 47 00. Votre demande sera vérifiée manuellement.";
-  } else if (methode === "visa") {
-    zone.textContent =
-      "Carte Visa nationale et internationale : bientôt disponible.";
-  }
-}
 chargerProduits();
 
 </script>
