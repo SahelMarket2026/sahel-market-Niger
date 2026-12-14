@@ -1013,6 +1013,22 @@ async function envoyerCommande() {
   afficherInstructionsPaiement();
 afficherPanierClient();
 verifierSession();
+  // AFFICHER LES INSTRUCTIONS DE PAIEMENT
+function afficherInstructionsPaiement() {
+  const methode = document.getElementById("methodePaiement").value;
+  const zone = document.getElementById("instructionsPaiement");
+
+  if (methode === "mynita") {
+    zone.textContent =
+      "Effectuez votre paiement Mynita au +227 97 00 47 00. Votre demande sera vérifiée manuellement.";
+  } else if (methode === "mobile_money") {
+    zone.textContent =
+      "Effectuez votre paiement Airtel Money au +227 97 00 47 00. Votre demande sera vérifiée manuellement.";
+  } else if (methode === "visa") {
+    zone.textContent =
+      "Carte Visa nationale et internationale : bientôt disponible.";
+  }
+}
 chargerProduits();
 
 </script>
