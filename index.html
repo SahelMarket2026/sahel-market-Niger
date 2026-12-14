@@ -87,6 +87,21 @@ footer { text-align: center; padding: 20px; color: #666; }
       <input type="text" id="referenceTransaction" placeholder="Référence de la transaction">
 
       <button id="boutonAbonnement" onclick="envoyerDemandeAbonnement()">
+        // AFFICHER LES INSTRUCTIONS DE PAIEMENT
+function afficherInstructionsPaiement() {
+  const methode = document.getElementById("methodePaiement").value;
+  const zone = document.getElementById("instructionsPaiement");
+
+  if (methode === "mynita") {
+    zone.textContent =
+      "Effectuez votre paiement Mynita au numéro bénéficiaire : +227 97 00 47 00. Votre demande sera vérifiée manuellement.";
+  } else if (methode === "mobile_money") {
+    zone.textContent =
+      "Effectuez votre paiement Airtel Money au numéro bénéficiaire : +227 97 00 47 00. Votre demande sera vérifiée manuellement.";
+  } else if (methode === "visa") {
+    zone.textContent =
+      "Le paiement par carte Visa nationale ou internationale sera disponible après l'intégration de la passerelle bancaire. Ce mode n'est pas encore activé.";
+  }
         Envoyer ma demande d'abonnement
       </button>
 
@@ -418,10 +433,11 @@ async function envoyerDemandeAbonnement() {
     return;
   }
 
-  if (!reference) {
-    alert("Veuillez saisir la référence de votre transaction.");
-    return;
-  }
+  ligne.textContent =
+  nomPlan + " — " +
+  Number(demande.amount_xof).toLocaleString("fr-FR") +
+  " FCFA — " + demande.method +
+  " — Statut : " + demande.status;
 
   const plan = plansDisponibles.find(p => p.id === choix.value);
 
@@ -994,6 +1010,7 @@ async function envoyerCommande() {
 }
 
 // INITIALISATION
+  afficherInstructionsPaiement();
 afficherPanierClient();
 verifierSession();
 chargerProduits();
