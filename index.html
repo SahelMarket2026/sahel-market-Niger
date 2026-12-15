@@ -825,7 +825,142 @@ async function supprimerProduit(id) {
   await chargerMesProduits();
   await chargerProduits();
 }
+// GESTION DES COMMANDES VENDEUR
 
+async function chargerMesCommandes() {
+  const zone = document.getElementById("mesCommandes");
+
+  if (!utilisateurVendeur) {
+    zone.innerHTML = "Connectez-vous pour consulter vos commandes.";
+    return;
+  }
+
+  zone.innerHTML = "Chargement des commandes...";
+
+  const { data: lignes, error } = await supabaseClient
+    .from("customer_order_items")
+    .select("id, order_id, product_name, quantity, unit_price_xof, line_total_xof, status, delivery_status, payment_received, created_at")
+    .eq("seller_id", utilisateurVendeur.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    zone.innerHTML = "Erreur de chargement : " + error.message;
+    return;
+  }
+
+  if (!lignes || lignes.length === 0) {
+    zone.innerHTML = "Vous n'avez pas encore de commande.";
+    return;
+  }
+
+  const idsCommandes = [...new Set(lignes.map(l => l.order_id))];
+
+  const { data: commandes, error: erreurCommandes } = await supabaseClient
+    .from("customer_orders")
+    .select("id, customer_name, customer_phone, delivery_address, created_at")
+    .in("id", idsCommandes);
+
+  if (erreurCommandes) {
+    zone.innerHTML = "Erreur de lecture des informations client : " + erreurCommandes.message;
+    return;
+  }
+
+  const echapper = valeur => String(valeur ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+
+  const commandesMap = new Map((commandes || []).map(c => [c.id, c]));
+  const groupes = {};
+
+  lignes.forEach(ligne => {
+    if (!groupes[ligne.order_id]) groupes[ligne.order_id] = [];
+    groupes[ligne.order_id].push(ligne);
+  });
+
+  let html = "";
+
+  for (const [orderId, articles] of Object.entries(groupes)) {
+    const commande = commandesMap.get(orderId);
+
+    html += `
+      <div class="card" style="margin:15px 0;padding:12px;">
+        <h3>Commande client</h3>
+        <p><strong>Client :</strong> ${echapper(commande?.customer_name || "Non renseigné")}</p>
+        <p><strong>Téléphone :</strong> ${echapper(commande?.customer_phone || "Non renseigné")}</p>
+        <p><strong>Adresse :</strong> ${echapper(commande?.delivery_address || "Non renseignée")}</p>
+        <hr>
+    `;
+
+    articles.forEach(article => {
+      html += `
+        <div style="padding:10px 0;border-bottom:1px solid #ddd;">
+          <strong>${echapper(article.product_name)}</strong>
+          <p>Quantité : ${article.quantity}</p>
+          <p>Prix : ${Number(article.line_total_xof || 0).toLocaleString("fr-FR")} FCFA</p>
+          <p>Statut : ${echapper(article.status)}</p>
+          <p>Livraison : ${article.delivery_status === "delivered" ? "Livrée" : "En attente"}</p>
+          <p>Paiement : ${article.payment_received ? "Reçu" : "Non reçu"}</p>
+      `;
+
+      if (article.status === "pending") {
+        html += `
+          <button onclick="traiterCommandeVendeur('${article.id}','accept')">Accepter</button>
+          <button class="secondary" onclick="traiterCommandeVendeur('${article.id}','reject')">Refuser</button>
+        `;
+      }
+
+      if (article.status === "confirmed" && article.delivery_status !== "delivered") {
+        html += `
+          <button onclick="traiterCommandeVendeur('${article.id}','delivered')">
+            Confirmer la livraison
+          </button>
+        `;
+      }
+
+      if (article.status === "confirmed" && article.delivery_status === "delivered" && !article.payment_received) {
+        html += `
+          <button onclick="traiterCommandeVendeur('${article.id}','paid')">
+            Confirmer l'encaissement
+          </button>
+        `;
+      }
+
+      html += `</div>`;
+    });
+
+    html += `</div>`;
+  }
+
+  zone.innerHTML = html;
+}
+
+async function traiterCommandeVendeur(itemId, action) {
+  const messages = {
+    accept: "Accepter cette commande ?",
+    reject: "Refuser cette commande ?",
+    delivered: "Confirmer que la livraison a bien été effectuée ?",
+    paid: "Confirmer que vous avez réellement reçu le paiement en espèces ?"
+  };
+
+  if (!confirm(messages[action])) return;
+
+  const { error } = await supabaseClient.rpc("seller_update_order_item", {
+    p_item_id: itemId,
+    p_action: action
+  });
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  alert("Opération effectuée avec succès.");
+  await chargerMesCommandes();
+}
 // AJOUTER AU PANIER
 function ajouterAuPanier(produit) {
   if (!produit || !produit.id) return;
