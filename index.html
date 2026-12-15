@@ -129,7 +129,13 @@ footer { text-align: center; padding: 20px; color: #666; }
     <h3>Mes produits</h3>
     <button onclick="chargerMesProduits()">Actualiser mes produits</button>
     <div id="mesProduits"></div>
-
+<!-- COMMANDES VENDEUR -->
+<div class="card" style="width:100%;margin:15px 0;">
+  <h2>Mes commandes</h2>
+  <p>Consultez et gérez les commandes contenant vos produits.</p>
+  <button class="secondary" onclick="chargerMesCommandes()">Actualiser mes commandes</button>
+  <div id="mesCommandes">Connectez-vous pour consulter vos commandes.</div>
+      </div>
     <button class="danger" onclick="deconnecterVendeur()">Se déconnecter</button>
   </div>
 </div>
