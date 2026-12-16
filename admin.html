@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administration — SAHEL MARKET</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:#f4f6f8;font-family:Arial,sans-serif;color:#17212b;display:flex;align-items:center;justify-content:center;padding:20px}
+    main{width:100%;max-width:430px;background:#fff;border-radius:16px;padding:26px;box-shadow:0 8px 30px #15253618}
+    h1{font-size:24px;margin:0 0 8px;color:#126b45}
+    p{line-height:1.5;color:#52606d}
+    label{display:block;margin:18px 0 7px;font-weight:600}
+    input{width:100%;padding:13px;border:1px solid #cbd5df;border-radius:9px;font-size:16px}
+    button{width:100%;padding:13px;margin-top:20px;border:0;border-radius:9px;background:#126b45;color:white;font-size:16px;font-weight:700}
+    button.secondary{background:#e8edf0;color:#17212b}
+    button:disabled{opacity:.6}
+    #message{margin-top:16px;padding:12px;border-radius:8px;background:#f1f4f6;white-space:pre-wrap}
+    .hidden{display:none}
+    .small{font-size:13px}
+  </style>
+</head>
+<body>
+<main>
+  <h1>SAHEL MARKET</h1>
+  <p>Accès sécurisé à l’administration</p>
+
+  <form id="loginForm">
+    <label for="email">Adresse e-mail administrateur</label>
+    <input id="email" type="email" autocomplete="username" required value="ahalidou73@gmail.com">
+    <label for="password">Mot de passe</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button id="loginButton" type="submit">Se connecter</button>
+  </form>
+
+  <section id="adminArea" class="hidden">
+    <h2>Accès administrateur confirmé</h2>
+    <p>Ton compte est reconnu comme administrateur de SAHEL MARKET.</p>
+    <p class="small">Le tableau de bord sera ajouté après validation de cette connexion.</p>
+    <button id="logoutButton" class="secondary" type="button">Se déconnecter</button>
+  </section>
+
+  <div id="message" role="status" aria-live="polite">Connecte-toi avec ton compte administrateur existant.</div>
+</main>
+
+<script>
+(() => {
+  // Clé publique Supabase (publishable), jamais une clé service_role/secret.
+  const SUPABASE_URL = "https://mazzofkikkbjlkyroomf.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_W0o-WtIfOcs5-HYYMHeOcQ_Z4Wq05KW";
+
+  const message = document.getElementById("message");
+  const form = document.getElementById("loginForm");
+  const adminArea = document.getElementById("adminArea");
+  const loginButton = document.getElementById("loginButton");
+
+  if (!window.supabase) {
+    message.textContent = "Impossible de charger le service de connexion. Vérifie ta connexion Internet puis recharge la page.";
+    loginButton.disabled = true;
+    return;
+  }
+
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  async function verifyAdmin() {
+    const { data: { user }, error: userError } = await client.auth.getUser();
+    if (userError || !user) {
+      adminArea.classList.add("hidden");
+      form.classList.remove("hidden");
+      message.textContent = "Session introuvable. Reconnecte-toi.";
+      return false;
+    }
+
+    const { data, error } = await client.rpc("current_user_is_admin");
+    if (error) {
+      message.textContent = "Connexion établie, mais vérification administrateur impossible. Aucun accès accordé.";
+      await client.auth.signOut();
+      return false;
+    }
+
+    if (data !== true) {
+      message.textContent = "Ce compte n'a pas l'autorisation administrateur. Accès refusé.";
+      await client.auth.signOut();
+      return false;
+    }
+
+    form.classList.add("hidden");
+    adminArea.classList.remove("hidden");
+    message.textContent = "Vérification réussie. Accès administrateur autorisé.";
+    return true;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    loginButton.disabled = true;
+    message.textContent = "Vérification en cours…";
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    document.getElementById("password").value = "";
+    if (error) {
+      message.textContent = "Connexion impossible. Vérifie l'adresse e-mail et le mot de passe.";
+      loginButton.disabled = false;
+      return;
+    }
+    await verifyAdmin();
+    loginButton.disabled = false;
+  });
+
+  document.getElementById("logoutButton").addEventListener("click", async () => {
+    await client.auth.signOut();
+    adminArea.classList.add("hidden");
+    form.classList.remove("hidden");
+    message.textContent = "Déconnexion effectuée.";
+  });
+})();
+</script>
+</body>
+</html>
