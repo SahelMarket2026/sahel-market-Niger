@@ -3,117 +3,482 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#126b45">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Administration — SAHEL MARKET</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root{--green:#126b45;--green-dark:#0d5034;--orange:#ef8b24;--ink:#17212b;--muted:#65736b;--line:#e1e8e3;--bg:#f3f6f4;--red:#a52a22}
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:#f4f6f8;font-family:Arial,sans-serif;color:#17212b;display:flex;align-items:center;justify-content:center;padding:20px}
-    main{width:100%;max-width:430px;background:#fff;border-radius:16px;padding:26px;box-shadow:0 8px 30px #15253618}
-    h1{font-size:24px;margin:0 0 8px;color:#126b45}
-    p{line-height:1.5;color:#52606d}
-    label{display:block;margin:18px 0 7px;font-weight:600}
-    input{width:100%;padding:13px;border:1px solid #cbd5df;border-radius:9px;font-size:16px}
-    button{width:100%;padding:13px;margin-top:20px;border:0;border-radius:9px;background:#126b45;color:white;font-size:16px;font-weight:700}
-    button.secondary{background:#e8edf0;color:#17212b}
-    button:disabled{opacity:.6}
-    #message{margin-top:16px;padding:12px;border-radius:8px;background:#f1f4f6;white-space:pre-wrap}
-    .hidden{display:none}
-    .small{font-size:13px}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+    header{background:var(--green);color:#fff;padding:20px 15px}
+    header .inner{max-width:1180px;margin:auto}
+    header h1{font-size:24px;margin:0}
+    header p{margin:7px 0 0;color:#e7f4ec;font-size:14px}
+    main{max-width:1180px;margin:18px auto;padding:0 12px 35px}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;margin:14px 0;box-shadow:0 3px 12px #102a1a0a}
+    h2{font-size:19px;color:var(--green);margin:0 0 13px}
+    h3{font-size:16px;margin:0 0 8px}
+    p{line-height:1.5}
+    label{display:block;font-weight:700;margin:13px 0 6px}
+    input{width:100%;padding:13px;border:1px solid #cbd5df;border-radius:8px;font-size:16px}
+    button{border:0;border-radius:8px;padding:10px 13px;background:var(--green);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+    button:hover{background:var(--green-dark)}
+    button.secondary{background:#e9efeb;color:var(--ink)}
+    button.danger{background:#a52a22}
+    button.warning{background:#a86708}
+    button:disabled{opacity:.55;cursor:wait}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .actions button{flex:1;min-width:145px}
+    .hidden{display:none!important}
+    .message{padding:12px;border-radius:8px;background:#eef3f0;margin-top:13px;overflow-wrap:anywhere;font-size:14px}
+    .message.error{background:#fff0ef;color:#8c241c}
+    .message.success{background:#eaf6ee;color:#155b32}
+    .muted{color:var(--muted);font-size:13px}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+    .stat{background:#f5f8f6;border:1px solid #e2eae4;border-radius:10px;padding:13px}
+    .stat span{display:block;color:#52635a;font-size:13px}
+    .stat strong{display:block;font-size:24px;margin-top:5px;color:var(--green);overflow-wrap:anywhere}
+    .section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .section-head h2{margin:0}
+    .table-wrap{overflow-x:auto;border-radius:8px}
+    table{width:100%;border-collapse:collapse;min-width:680px;font-size:13px}
+    th,td{text-align:left;padding:10px 9px;border-bottom:1px solid #e7ece8;vertical-align:top}
+    th{background:#f5f8f6;color:#42534a;white-space:nowrap}
+    td{overflow-wrap:anywhere}
+    td .actions{margin:0;min-width:150px}
+    td .actions button{min-width:0;flex:1;padding:8px;font-size:12px}
+    .empty{padding:16px;background:#f7f9f7;border-radius:8px;color:#647169}
+    .tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf1ee;color:#33443a;font-size:12px;font-weight:700;white-space:nowrap}
+    .tag.good{background:#e7f5eb;color:#17613a}
+    .tag.bad{background:#fff0ef;color:#8c241c}
+    .tag.pending{background:#fff5df;color:#805400}
+    .login{max-width:440px;margin:28px auto}
+    .login h2{margin-bottom:5px}
+    .login button{width:100%;margin-top:16px;padding:13px}
+    .note{border-left:4px solid var(--orange);padding:10px 12px;background:#fff9eb;border-radius:5px;color:#57451f;font-size:13px}
+    .footer{text-align:center;color:#718078;font-size:12px;padding:15px}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+    .toolbar button{flex:1;min-width:150px}
+    @media(max-width:600px){
+      header{padding:18px 14px}header h1{font-size:21px}
+      main{margin-top:10px}.panel{padding:14px}
+      .section-head{align-items:stretch}
+      .section-head .toolbar{width:100%}
+      .toolbar button{min-width:100%}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .stat strong{font-size:21px}
+      table{min-width:720px}
+    }
   </style>
 </head>
 <body>
+<header>
+  <div class="inner">
+    <h1>SAHEL MARKET — Administration</h1>
+    <p>Espace privé de gestion de la plateforme · Niger 🇳🇪</p>
+  </div>
+</header>
+
 <main>
-  <h1>SAHEL MARKET</h1>
-  <p>Accès sécurisé à l’administration</p>
-
-  <form id="loginForm">
-    <label for="email">Adresse e-mail administrateur</label>
-    <input id="email" type="email" autocomplete="username" required value="ahalidou73@gmail.com">
-    <label for="password">Mot de passe</label>
-    <input id="password" type="password" autocomplete="current-password" required>
-    <button id="loginButton" type="submit">Se connecter</button>
-  </form>
-
-  <section id="adminArea" class="hidden">
-    <h2>Accès administrateur confirmé</h2>
-    <p>Ton compte est reconnu comme administrateur de SAHEL MARKET.</p>
-    <p class="small">Le tableau de bord sera ajouté après validation de cette connexion.</p>
-    <button id="logoutButton" class="secondary" type="button">Se déconnecter</button>
+  <section id="loginPanel" class="panel login">
+    <h2>Accès administrateur</h2>
+    <p class="muted">Connecte-toi avec le compte administrateur déjà autorisé.</p>
+    <form id="loginForm">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" autocomplete="username" required value="ahalidou73@gmail.com">
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button id="loginButton" type="submit">Se connecter</button>
+    </form>
+    <div id="loginMessage" class="message" role="status" aria-live="polite">Connexion réservée à l'administrateur autorisé.</div>
   </section>
 
-  <div id="message" role="status" aria-live="polite">Connecte-toi avec ton compte administrateur existant.</div>
+  <section id="dashboard" class="hidden">
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Tableau de bord</h2>
+          <div id="adminIdentity" class="muted">Accès administrateur vérifié.</div>
+        </div>
+        <div class="toolbar">
+          <button id="refreshButton" type="button">Actualiser</button>
+          <button id="logoutButton" type="button" class="secondary">Se déconnecter</button>
+        </div>
+      </div>
+      <div id="dashboardMessage" class="message" role="status" aria-live="polite">Chargement des données…</div>
+    </section>
+
+    <section class="panel">
+      <h2>Vue d'ensemble</h2>
+      <div class="stats">
+        <div class="stat"><span>Vendeurs inscrits</span><strong id="sellerCount">—</strong></div>
+        <div class="stat"><span>Vendeurs suspendus</span><strong id="suspendedSellerCount">—</strong></div>
+        <div class="stat"><span>Abonnements</span><strong id="subscriptionCount">—</strong></div>
+        <div class="stat"><span>Demandes de paiement</span><strong id="paymentCount">—</strong></div>
+        <div class="stat"><span>Paiements en attente</span><strong id="pendingPaymentCount">—</strong></div>
+        <div class="stat"><span>Paiements confirmés</span><strong id="confirmedPaymentCount">—</strong></div>
+        <div class="stat"><span>Encaissements confirmés</span><strong id="confirmedRevenue">—</strong></div>
+      </div>
+      <p class="muted">Les montants affichés correspondent uniquement aux demandes marquées « confirmées » dans la base de données. Ils ne remplacent pas le rapprochement avec les reçus réels.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><h2>Gestion des vendeurs</h2><span id="sellerTotal" class="tag">0</span></div>
+      <div id="sellersList" class="empty">Aucune donnée chargée.</div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><h2>Abonnements</h2><span id="subscriptionTotal" class="tag">0</span></div>
+      <div id="subscriptionsList" class="empty">Aucune donnée chargée.</div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><h2>Demandes de paiement</h2><span id="paymentTotal" class="tag">0</span></div>
+      <p class="note">Avant de confirmer un paiement, vérifie toi-même le reçu ou la transaction auprès du canal de paiement. Le bouton de confirmation déclenche réellement l'activation ou le renouvellement de l'abonnement.</p>
+      <div id="paymentsList" class="empty">Aucune donnée chargée.</div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><h2>Formules d'abonnement</h2><span id="planTotal" class="tag">0</span></div>
+      <div id="plansList" class="empty">Aucune donnée chargée.</div>
+      <p class="muted">Les tarifs sont consultables ici. Leur modification n'est pas proposée dans cet espace.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><h2>Historique administratif</h2><span id="auditTotal" class="tag">0</span></div>
+      <div id="auditList" class="empty">Aucune opération enregistrée.</div>
+    </section>
+  </section>
 </main>
+
+<div class="footer">SAHEL MARKET · Administration privée · Ne partage pas cette adresse.</div>
 
 <script>
 (() => {
-  // Clé publique Supabase (publishable), jamais une clé service_role/secret.
+  "use strict";
+
+  // Clé publique Supabase uniquement. Aucune clé service_role ou clé secrète dans ce fichier.
   const SUPABASE_URL = "https://mazzofkikkbjlkyroomf.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_W0o-WtIfOcs5-HYYMHeOcQ_Z4Wq05KW";
 
-  const message = document.getElementById("message");
-  const form = document.getElementById("loginForm");
-  const adminArea = document.getElementById("adminArea");
-  const loginButton = document.getElementById("loginButton");
+  const $ = (id) => document.getElementById(id);
+  const loginPanel = $("loginPanel");
+  const dashboard = $("dashboard");
+  const loginForm = $("loginForm");
+  const loginButton = $("loginButton");
+  const loginMessage = $("loginMessage");
+  const dashboardMessage = $("dashboardMessage");
+  let currentDashboardData = null;
+  let busy = false;
+
+  function message(el, text, type) {
+    el.textContent = text;
+    el.classList.remove("error", "success");
+    if (type) el.classList.add(type);
+  }
+
+  function esc(value) {
+    return String(value === null || value === undefined || value === "" ? "—" : value)
+      .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+  }
+
+  function money(value) {
+    if (value === null || value === undefined || value === "") return "—";
+    const n = Number(value);
+    return Number.isFinite(n) ? new Intl.NumberFormat("fr-FR").format(n) + " FCFA" : esc(value);
+  }
+
+  function date(value) {
+    if (!value) return "—";
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? esc(value) : d.toLocaleString("fr-FR");
+  }
+
+  function methodName(value) {
+    const methods = {mynita:"MyNITA", airtel_money:"Airtel Money", visa:"Carte Visa", card:"Carte bancaire"};
+    return methods[String(value || "").toLowerCase()] || esc(value || "Non précisé");
+  }
+
+  function statusTag(value) {
+    const v = String(value || "non précisé");
+    let cls = "";
+    if (["active","confirmed","paid","delivered"].includes(v.toLowerCase())) cls = "good";
+    else if (["suspended","rejected","expired"].includes(v.toLowerCase())) cls = "bad";
+    else if (["pending","en_attente"].includes(v.toLowerCase())) cls = "pending";
+    return '<span class="tag ' + cls + '">' + esc(v) + '</span>';
+  }
+
+  function actionButton(label, action, id, cls) {
+    return '<button type="button" class="' + (cls || "") + '" data-action="' + esc(action) + '" data-id="' + esc(id) + '">' + esc(label) + '</button>';
+  }
+
+  function renderTable(targetId, headers, rows, emptyText) {
+    const target = $(targetId);
+    if (!Array.isArray(rows) || rows.length === 0) {
+      target.className = "empty";
+      target.textContent = emptyText;
+      return;
+    }
+    target.className = "table-wrap";
+    const head = "<thead><tr>" + headers.map(h => "<th>" + esc(h) + "</th>").join("") + "</tr></thead>";
+    const body = "<tbody>" + rows.map(row =>
+      "<tr>" + row.map(cell => "<td>" + (cell === null || cell === undefined ? "—" : cell) + "</td>").join("") + "</tr>"
+    ).join("") + "</tbody>";
+    target.innerHTML = "<table>" + head + body + "</table>";
+  }
+
+  function renderDashboard(data) {
+    if (!data || typeof data !== "object") throw new Error("Les données reçues sont invalides.");
+    currentDashboardData = data;
+    const s = data.summary || {};
+    const sellers = Array.isArray(data.sellers) ? data.sellers : [];
+    const subs = Array.isArray(data.subscriptions) ? data.subscriptions : [];
+    const payments = Array.isArray(data.payment_requests) ? data.payment_requests : [];
+    const plans = Array.isArray(data.plans) ? data.plans : [];
+    const audit = Array.isArray(data.audit_log) ? data.audit_log : [];
+
+    $("sellerCount").textContent = Number(s.sellers_count ?? sellers.length).toLocaleString("fr-FR");
+    $("suspendedSellerCount").textContent = Number(s.suspended_sellers_count ?? sellers.filter(x => x.is_suspended).length).toLocaleString("fr-FR");
+    $("subscriptionCount").textContent = Number(s.subscriptions_count ?? subs.length).toLocaleString("fr-FR");
+    $("paymentCount").textContent = Number(s.payment_requests_count ?? payments.length).toLocaleString("fr-FR");
+    $("pendingPaymentCount").textContent = Number(s.pending_payment_requests_count ?? payments.filter(x => x.status === "pending").length).toLocaleString("fr-FR");
+    $("confirmedPaymentCount").textContent = Number(s.confirmed_payments_count ?? payments.filter(x => x.status === "confirmed").length).toLocaleString("fr-FR");
+    $("confirmedRevenue").textContent = money(s.confirmed_revenue_xof ?? 0);
+
+    $("sellerTotal").textContent = sellers.length + " affiché(s)";
+    $("subscriptionTotal").textContent = subs.length + " affiché(s)";
+    $("paymentTotal").textContent = payments.length + " affichée(s)";
+    $("planTotal").textContent = plans.length + " formule(s)";
+    $("auditTotal").textContent = audit.length + " opération(s)";
+
+    renderTable("sellersList",
+      ["Nom / boutique","Téléphone","Ville","État","Motif","Inscription","Action"],
+      sellers.map(x => [
+        esc(x.shop_name || x.full_name), esc(x.phone), esc(x.city),
+        statusTag(x.is_suspended ? "suspended" : "active"),
+        esc(x.suspension_reason), esc(date(x.created_at)),
+        '<div class="actions">' + (x.is_suspended
+          ? actionButton("Réactiver","seller-reactivate",x.id,"")
+          : actionButton("Suspendre","seller-suspend",x.id,"danger")) + '</div>'
+      ]),
+      "Aucun vendeur enregistré pour le moment."
+    );
+
+    renderTable("subscriptionsList",
+      ["Vendeur","Téléphone","Formule","État","Début","Expiration","Action"],
+      subs.map(x => [
+        esc(x.seller_name), esc(x.seller_phone), esc(x.plan_name || x.plan_id),
+        statusTag(x.status), esc(date(x.starts_at)), esc(date(x.ends_at)),
+        '<div class="actions">' + (x.status === "suspended"
+          ? actionButton("Réactiver","subscription-reactivate",x.id,"")
+          : x.status === "active"
+            ? actionButton("Suspendre","subscription-suspend",x.id,"danger")
+            : '<span class="muted">Aucune action</span>') + '</div>'
+      ]),
+      "Aucun abonnement enregistré pour le moment."
+    );
+
+    renderTable("paymentsList",
+      ["Vendeur","Téléphone","Formule","Moyen","Montant","Référence","État","Date","Décision"],
+      payments.map(x => [
+        esc(x.seller_name), esc(x.seller_phone), esc(x.plan_name || x.plan_id),
+        methodName(x.method), esc(money(x.amount_xof)), esc(x.transaction_reference),
+        statusTag(x.status), esc(date(x.created_at)),
+        x.status === "pending"
+          ? '<div class="actions">' + actionButton("Confirmer","payment-confirm",x.id,"") +
+            actionButton("Rejeter","payment-reject",x.id,"danger") + '</div>'
+          : '<span class="muted">Déjà traité</span>'
+      ]),
+      "Aucune demande de paiement enregistrée pour le moment."
+    );
+
+    renderTable("plansList",
+      ["Formule","Tarif","Durée"],
+      plans.map(x => [esc(x.name || x.id),esc(money(x.price_xof)),esc(x.duration_days ? x.duration_days + " jours" : "—")]),
+      "Aucune formule disponible dans la table des plans."
+    );
+
+    renderTable("auditList",
+      ["Date","Action","Cible","Identifiant","Motif / détail"],
+      audit.map(x => [
+        esc(date(x.created_at)), esc(x.action), esc(x.target_type),
+        esc(x.target_id), esc(x.reason || JSON.stringify(x.after_data || {}))
+      ]),
+      "Aucune opération administrative enregistrée pour le moment."
+    );
+  }
+
+  async function loadDashboard() {
+    $("refreshButton").disabled = true;
+    message(dashboardMessage,"Chargement des données depuis Supabase…");
+    try {
+      const {data,error} = await client.rpc("admin_get_dashboard_data");
+      if (error) throw error;
+      renderDashboard(data);
+      message(dashboardMessage,"Données actualisées. Les opérations administratives sont disponibles.", "success");
+      return true;
+    } catch (err) {
+      console.error("Erreur tableau de bord:",err);
+      message(dashboardMessage,"Impossible d'actualiser les données. Détail : " + (err.message || "erreur inconnue"),"error");
+      return false;
+    } finally {
+      $("refreshButton").disabled = false;
+    }
+  }
+
+  async function verifyAdmin() {
+    const {data:userData,error:userError} = await client.auth.getUser();
+    if (userError || !userData || !userData.user) {
+      dashboard.classList.add("hidden");
+      loginPanel.classList.remove("hidden");
+      message(loginMessage,"Session introuvable. Connecte-toi avec le compte administrateur.","error");
+      return false;
+    }
+    const {data,error} = await client.rpc("current_user_is_admin");
+    if (error || data !== true) {
+      await client.auth.signOut();
+      dashboard.classList.add("hidden");
+      loginPanel.classList.remove("hidden");
+      message(loginMessage,"Accès refusé : ce compte n'est pas autorisé à administrer SAHEL MARKET.","error");
+      return false;
+    }
+    $("adminIdentity").textContent = "Compte administrateur vérifié.";
+    loginPanel.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    await loadDashboard();
+    return true;
+  }
+
+  async function runAdminAction(button) {
+    if (busy || button.disabled) return;
+    const action = button.dataset.action;
+    const id = button.dataset.id;
+    if (!action || !id) return;
+
+    let rpcName = "";
+    let args = {};
+    let confirmText = "";
+    let successText = "Opération effectuée.";
+    let reason = "";
+
+    if (action === "seller-suspend") {
+      reason = window.prompt("Indique le motif de suspension du vendeur :");
+      if (!reason || !reason.trim()) return;
+      rpcName = "admin_set_seller_suspension";
+      args = {p_seller_id:id,p_suspend:true,p_reason:reason.trim()};
+      confirmText = "Confirmer la suspension de ce vendeur ?";
+      successText = "Vendeur suspendu.";
+    } else if (action === "seller-reactivate") {
+      rpcName = "admin_set_seller_suspension";
+      args = {p_seller_id:id,p_suspend:false,p_reason:null};
+      confirmText = "Confirmer la réactivation de ce vendeur ?";
+      successText = "Vendeur réactivé.";
+    } else if (action === "payment-confirm") {
+      rpcName = "admin_review_payment";
+      args = {p_payment_request_id:id,p_decision:"confirm",p_reason:null};
+      confirmText = "As-tu vérifié le reçu ou l'encaissement réel ? Confirmer activera ou renouvellera l'abonnement.";
+      successText = "Paiement confirmé et abonnement traité.";
+    } else if (action === "payment-reject") {
+      reason = window.prompt("Indique le motif du rejet de paiement :");
+      if (!reason || !reason.trim()) return;
+      rpcName = "admin_review_payment";
+      args = {p_payment_request_id:id,p_decision:"reject",p_reason:reason.trim()};
+      confirmText = "Confirmer le rejet de cette demande de paiement ?";
+      successText = "Demande de paiement rejetée.";
+    } else if (action === "subscription-suspend") {
+      reason = window.prompt("Indique le motif de suspension de l'abonnement :");
+      if (!reason || !reason.trim()) return;
+      rpcName = "admin_set_subscription_status";
+      args = {p_subscription_id:id,p_status:"suspended",p_reason:reason.trim()};
+      confirmText = "Confirmer la suspension de cet abonnement ?";
+      successText = "Abonnement suspendu.";
+    } else if (action === "subscription-reactivate") {
+      rpcName = "admin_set_subscription_status";
+      args = {p_subscription_id:id,p_status:"active",p_reason:"Réactivation administrative"};
+      confirmText = "Confirmer la réactivation de cet abonnement ?";
+      successText = "Abonnement réactivé.";
+    } else {
+      return;
+    }
+
+    if (!window.confirm(confirmText)) return;
+    busy = true;
+    button.disabled = true;
+    message(dashboardMessage,"Opération en cours…");
+    try {
+      const {data,error} = await client.rpc(rpcName,args);
+      if (error) throw error;
+      if (data && data.ok === false) throw new Error("L'opération n'a pas été confirmée par le serveur.");
+      const refreshed = await loadDashboard();
+      if (!refreshed) {
+        message(dashboardMessage,successText + " Les données ont été modifiées, mais leur affichage n'a pas pu être actualisé. Utilise le bouton Actualiser.","success");
+        button.disabled = false;
+      } else {
+        message(dashboardMessage,successText,"success");
+      }
+    } catch (err) {
+      console.error("Erreur opération administrative:",err);
+      message(dashboardMessage,"Opération non confirmée : " + (err.message || "erreur inconnue"),"error");
+      button.disabled = false;
+    } finally {
+      busy = false;
+    }
+  }
 
   if (!window.supabase) {
-    message.textContent = "Impossible de charger le service de connexion. Vérifie ta connexion Internet puis recharge la page.";
+    message(loginMessage,"Le service de connexion Supabase n'a pas pu être chargé. Vérifie Internet puis recharge la page.","error");
     loginButton.disabled = true;
     return;
   }
 
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-
-  async function verifyAdmin() {
-    const { data: { user }, error: userError } = await client.auth.getUser();
-    if (userError || !user) {
-      adminArea.classList.add("hidden");
-      form.classList.remove("hidden");
-      message.textContent = "Session introuvable. Reconnecte-toi.";
-      return false;
-    }
-
-    const { data, error } = await client.rpc("current_user_is_admin");
-    if (error) {
-      message.textContent = "Connexion établie, mais vérification administrateur impossible. Aucun accès accordé.";
-      await client.auth.signOut();
-      return false;
-    }
-
-    if (data !== true) {
-      message.textContent = "Ce compte n'a pas l'autorisation administrateur. Accès refusé.";
-      await client.auth.signOut();
-      return false;
-    }
-
-    form.classList.add("hidden");
-    adminArea.classList.remove("hidden");
-    message.textContent = "Vérification réussie. Accès administrateur autorisé.";
-    return true;
-  }
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    loginButton.disabled = true;
-    message.textContent = "Vérification en cours…";
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const { error } = await client.auth.signInWithPassword({ email, password });
-    document.getElementById("password").value = "";
-    if (error) {
-      message.textContent = "Connexion impossible. Vérifie l'adresse e-mail et le mot de passe.";
-      loginButton.disabled = false;
-      return;
-    }
-    await verifyAdmin();
-    loginButton.disabled = false;
+  const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
   });
 
-  document.getElementById("logoutButton").addEventListener("click", async () => {
+  loginForm.addEventListener("submit",async(event)=>{
+    event.preventDefault();
+    if (busy) return;
+    busy = true;
+    loginButton.disabled = true;
+    message(loginMessage,"Vérification de la connexion…");
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    try {
+      const {error} = await client.auth.signInWithPassword({email,password});
+      $("password").value = "";
+      if (error) {
+        message(loginMessage,"Connexion impossible. Vérifie l'adresse e-mail et le mot de passe.","error");
+        return;
+      }
+      await verifyAdmin();
+    } catch(err) {
+      console.error("Erreur de connexion:",err);
+      message(loginMessage,"Une erreur de connexion est survenue. Réessaie.","error");
+    } finally {
+      busy = false;
+      loginButton.disabled = false;
+    }
+  });
+
+  $("refreshButton").addEventListener("click",loadDashboard);
+  $("logoutButton").addEventListener("click",async()=>{
     await client.auth.signOut();
-    adminArea.classList.add("hidden");
-    form.classList.remove("hidden");
-    message.textContent = "Déconnexion effectuée.";
+    currentDashboardData = null;
+    dashboard.classList.add("hidden");
+    loginPanel.classList.remove("hidden");
+    message(loginMessage,"Déconnexion effectuée.","success");
+  });
+
+  dashboard.addEventListener("click",(event)=>{
+    const button = event.target.closest("button[data-action]");
+    if (button) runAdminAction(button);
+  });
+
+  client.auth.getSession().then(({data,error})=>{
+    if (!error && data && data.session) verifyAdmin();
   });
 })();
 </script>
