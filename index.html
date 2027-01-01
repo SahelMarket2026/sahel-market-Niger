@@ -377,7 +377,19 @@ return{
 numero,email:"vendeur-"+numero+"@sahelmarket-login.com"}
 ;
 }
+async function activerProfilVendeur(numero) {
+  const { error } = await supabaseClient.rpc(
+    "register_current_user_as_seller",
+    { p_phone: numero }
+  );
 
+  if (error) {
+    console.error("Erreur activation vendeur :", error);
+    throw new Error(
+      "Impossible d'activer votre compte vendeur : " + error.message
+    );
+  }
+}
 async function inscrireVendeur(){
 
  const {
