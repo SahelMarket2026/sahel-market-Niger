@@ -1,1 +1,1658 @@
 
+<!DOCTYPE html>  <html lang="fr">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>SAHEL MARKET - Niger</title>  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">  
+</script>  
+<style>  *{
+box-sizing:border-box
+}
+
+body{
+font-family:Arial,sans-serif;
+margin:0;
+background:#f4f6f2;
+color:#222
+}
+
+header{
+background:#126b42;
+color:white;
+padding:20px 15px;
+text-align:center
+}
+
+.entete-marque{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:14px;
+flex-wrap:wrap
+}
+
+.entete-logo{
+width:85px;
+height:85px;
+object-fit:contain;
+border-radius:10px;
+background:white;
+padding:4px
+}
+
+.entete-texte h1{
+margin:0
+}
+
+.entete-texte p{
+margin:7px 0 0
+}
+
+.card{
+background:white;
+padding:20px;
+margin:18px auto;
+border-radius:12px;
+max-width:600px;
+width:92%;
+box-shadow:0 2px 8px rgba(0,0,0,.06)
+}
+
+h2,h3{
+color:#126b42
+}
+
+input,textarea,select{
+display:block;
+width:100%;
+padding:13px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:7px;
+font-size:16px;
+background:white
+}
+
+input[type=file]{
+padding:12px
+}
+
+button{
+background:#126b42;
+color:white;
+padding:13px;
+border:0;
+border-radius:8px;
+width:100%;
+font-size:16px;
+margin:6px 0;
+cursor:pointer
+}
+
+button.secondary{
+background:#555
+}
+button.danger{
+background:#b3261e
+}
+button:disabled{
+opacity:.6;
+cursor:wait
+}
+
+.produit{
+border-bottom:1px solid #ddd;
+padding:14px 0;
+text-align:left
+}
+
+.produit img,.media-photo{
+width:100%;
+max-height:260px;
+object-fit:contain;
+border-radius:8px;
+display:block;
+margin:8px 0;
+background:#f7f8f7
+}
+
+.media-video{
+width:100%;
+max-height:320px;
+border-radius:8px;
+display:block;
+margin:8px 0;
+background:#111
+}
+
+.apercus,.galerie{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(105px,1fr));
+gap:9px;
+margin:10px 0
+}
+
+.apercu-item,.galerie-item{
+border:1px solid #ddd;
+border-radius:8px;
+padding:7px;
+min-width:0
+}
+
+.apercu-item img,.galerie-item img{
+width:100%;
+height:125px;
+object-fit:contain;
+background:#f6f6f6;
+border-radius:6px
+}
+
+.apercu-item video,.galerie-item video{
+width:100%;
+max-height:140px
+}
+
+.apercu-item button,.galerie-item button{
+font-size:13px;
+padding:8px
+}
+
+#apercuImage{
+display:none;
+max-width:100%;
+max-height:220px;
+object-fit:contain;
+border-radius:8px;
+margin:10px 0
+}
+
+.message{
+padding:10px;
+margin:10px 0;
+background:#edf5ee;
+border-radius:7px;
+overflow-wrap:anywhere
+}
+
+.cache{
+display:none
+}
+footer{
+text-align:center;
+padding:20px;
+color:#666
+}
+.aide{
+color:#555;
+font-size:14px
+}
+
+.plan{
+border:1px solid #ddd;
+border-radius:8px;
+padding:12px;
+margin:10px 0
+}
+
+.instructions-paiement{
+background:#edf5ee;
+border-left:4px solid #126b42;
+padding:12px;
+margin:12px 0;
+border-radius:6px
+}
+
+.numero-paiement{
+font-size:21px;
+font-weight:bold;
+color:#126b42
+}
+
+</style>  
+</head>  
+<body>  
+<header>  
+  <div class="entete-marque">  
+    <img class="entete-logo" src="SAHEL-app-icon-512.png" alt="Logo officiel SAHEL MARKET">  
+    <div class="entete-texte">  
+      <h1>SAHEL MARKET</h1>  
+      <p>Le marché du Sahel à portée de main</p>  
+      <p>Niger 🇳🇪</p>  
+    </div>  
+  </div>  
+</header>  
+<div class="card">  
+<h2>Bienvenue sur SAHEL MARKET</h2>  
+<p>Achetez et vendez facilement au Niger.</p>  
+</div>  <div class="card">  
+<h2>Espace vendeur</h2>  
+<p>Développez votre commerce avec nous.</p>  
+<div id="connexionVendeur">  
+<h3>Créer un compte ou se connecter</h3>  
+<input type="tel" id="telephoneVendeur" placeholder="Votre numéro de téléphone">  
+<input type="password" id="motDePasseVendeur" placeholder="Votre mot de passe">  
+<button onclick="inscrireVendeur()">Créer mon compte</button>  
+<button onclick="connecterVendeur()">Se connecter</button>  
+</div>  
+<div id="tableauVendeur" class="cache">  
+<h3>Bienvenue dans votre espace vendeur !</h3>  
+<div id="messageVendeur" class="message">  
+</div>  
+<div class="card" style="width:100%;margin:15px 0">  
+<h2>Mon abonnement vendeur</h2>  
+<p>Choisissez votre formule d'abonnement.</p>  
+<div id="listePlans">Chargement des tarifs...</div>  
+<h3>Mode de paiement</h3>  
+<select id="methodePaiement" onchange="afficherInstructionsPaiement()">  
+<option value="mynita">Mynita</option>  
+<option value="mobile_money">Airtel Money</option>  
+<option value="visa">Carte Visa</option>  
+</select>  
+<div id="instructionsPaiement" class="instructions-paiement">Sélectionnez un mode de paiement.</div>  
+<p class="aide">Après votre transfert, envoyez votre demande. Elle sera vérifiée manuellement. L'abonnement sera activé après confirmation de la réception du paiement.</p>  
+<button id="boutonAbonnement" onclick="envoyerDemandeAbonnement()">Envoyer ma demande d'abonnement</button>  
+<h3>Mon abonnement et mes demandes</h3>  
+<div id="etatAbonnement" class="message">Chargement...</div>  
+<button class="secondary" onclick="chargerAbonnements()">Actualiser mes abonnements</button>  
+</div>  <h3 id="titreFormProduit">Ajouter un produit</h3>  
+<input type="hidden" id="produitId">  
+<input type="text" id="nomProduit" placeholder="Nom du produit">  
+<textarea id="descriptionProduit" placeholder="Description du produit">  
+</textarea>  
+<input type="text" id="categorieProduit" placeholder="Catégorie">  
+<input type="number" id="prixProduit" placeholder="Prix en FCFA" min="0">  
+<input type="number" id="stockProduit" placeholder="Quantité en stock" min="0">  <label for="fichiersPhotosProduit">  
+<strong>Photos du produit (5 maximum)</strong>  
+</label>  
+<input type="file" id="fichiersPhotosProduit" accept="image/jpeg,image/png,image/webp" multiple onchange="previsualiserMedias()">  
+<p class="aide">JPEG, PNG ou WebP. 5 Mo maximum par photo. Les photos déjà enregistrées sont conservées lors d'une modification, sauf suppression volontaire.</p>  
+<div id="apercusPhotos" class="apercus">  
+</div>  
+<label for="fichierVideoProduit">  
+<strong>Vidéo du produit (facultatif, 1 maximum)</strong>  
+</label>  
+<input type="file" id="fichierVideoProduit" accept="video/mp4" onchange="previsualiserMedias()">  
+<p class="aide">MP4 uniquement, 30 Mo maximum et 60 secondes maximum. Pour remplacer une vidéo existante, supprimez-la d'abord dans la galerie actuelle.</p>  
+<div id="apercuVideo" class="apercus">  
+</div>  
+<h3>Galerie actuellement enregistrée</h3>  
+<div id="mediasExistants" class="galerie">  
+<p class="aide">Sélectionnez un produit à modifier pour voir ses médias.</p>  
+</div>  
+<p id="statutImage" class="aide">  
+</p>  
+<button id="boutonEnregistrer" onclick="enregistrerProduit()">Enregistrer le produit</button>  
+<button class="secondary" onclick="annulerModification()">Annuler la modification</button>  
+<h3>Mes produits</h3>  
+<button onclick="chargerMesProduits()">Actualiser mes produits</button>  
+<div id="mesProduits">  
+</div>  <div class="card" style="width:100%;margin:15px 0">  
+<h2>Mes commandes</h2>  
+<p>Consultez et gérez les commandes contenant vos produits.</p>  
+<button class="secondary" onclick="chargerMesCommandes()">Actualiser mes commandes</button>  
+<div id="mesCommandes">Connectez-vous pour consulter vos commandes.</div>  
+</div>  
+<button class="danger" onclick="deconnecterVendeur()">Se déconnecter</button>  
+</div>  
+</div>  <div class="card">  
+<h2>Espace client</h2>  
+<p>Découvrez les produits disponibles.</p>  
+<button onclick="chargerProduits()">Découvrir les produits</button>  
+<div id="catalogue">  
+</div>  
+</div>  
+<div class="card" id="zonePanier">  
+<h2>Mon panier</h2>  
+<div id="contenuPanier">Votre panier est vide.</div>  
+<p>  
+<strong>Total : <span id="totalPanier">0</span> FCFA</strong>  
+</p>  
+<h3>Informations pour la livraison</h3>  
+<input type="text" id="nomClient" placeholder="Votre nom complet">  
+<input type="tel" id="telephoneClient" placeholder="Votre numéro de téléphone">  
+<textarea id="adresseClient" placeholder="Votre adresse de livraison">  
+</textarea>  
+<button id="boutonCommande" onclick="envoyerCommande()">Valider la commande</button>  
+<p class="aide">Le paiement sera organisé à la livraison. La commande sera enregistrée en attente de confirmation.</p>  
+</div>  
+<footer>  
+<p>© 2026 SAHEL MARKET - Niger</p>  
+</footer>  <script>  
+  
+"use strict";  
+  
+const SUPABASE_URL="https://mazzofkikkbjlkyroomf.supabase.co";  
+  
+const SUPABASE_ANON_KEY="sb_publishable_W0o-WtIfOcs5-HYYMHeOcQ_Z4Wq05KW";  
+  
+const STORAGE_BUCKET="products-images";  
+  
+const NUMERO_BENEFICIAIRE="+227 97 00 47 00";  
+  
+const MAX_PHOTOS=5,MAX_IMAGE_BYTES=5*1024*1024,MAX_VIDEO_BYTES=30*1024*1024,MAX_VIDEO_SECONDS=60;  
+  
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);  
+  
+let utilisateurVendeur=null,imageUrlActuelle=null,panierClient=[],plansDisponibles=[];  
+  
+let mediasProduitActuel=[],urlsApercu=[],produitsAvecMedias=new Map(),chargementMediasEnErreur=false;  
+  
+function afficherInstructionsPaiement(){  
+  
+ const methode=document.getElementById("methodePaiement").value,zone=document.getElementById("instructionsPaiement");  
+  
+ if(methode==="mynita") zone.innerHTML=`<strong>Paiement par MyNITA</strong>  
+<p>Effectuez votre transfert vers :</p>  
+<p class="numero-paiement">${NUMERO_BENEFICIAIRE}</p>  
+<p>Après le transfert, envoyez votre demande d'abonnement.</p>`;  
+  
+ else if(methode==="mobile_money") zone.innerHTML=`<strong>Paiement par Airtel Money</strong>  
+<p>Effectuez votre transfert vers :</p>  
+<p class="numero-paiement">${NUMERO_BENEFICIAIRE}</p>  
+<p>Après le transfert, envoyez votre demande d'abonnement.</p>`;  
+  
+ else zone.innerHTML=`<strong>Paiement par Carte Visa</strong>  
+<p>Service en cours de mise en place. Le paiement par carte sera disponible après intégration d'une passerelle bancaire sécurisée.</p>`;  
+  
+}  
+  
+function obtenirEmailTechnique(){  
+const numero=document.getElementById("telephoneVendeur").value.trim().replace(/\D/g,"");  
+return{  
+numero,email:"vendeur-"+numero+"@sahelmarket-login.com"}  
+;  
+}  
+  
+async function inscrireVendeur(){  
+  
+ const {  
+numero,email}  
+=obtenirEmailTechnique(),motDePasse=document.getElementById("motDePasseVendeur").value;  
+  
+ if(!numero||!motDePasse)return alert("Veuillez remplir les deux champs.");  
+  
+ if(numero.length<8||numero.length>15)return alert("Veuillez vérifier votre numéro de téléphone.");  
+  
+ if(motDePasse.length<6)return alert("Le mot de passe doit contenir au moins 6 caractères.");  
+  
+ const {  
+data,error}  
+=await supabaseClient.auth.signUp({  
+email,password:motDePasse}  
+);  
+  
+ if(error)return alert("Erreur d'inscription : "+error.message);  
+  
+ if(data.session&&data.user){  
+await afficherEspaceVendeur(data.user);  
+alert("Inscription réussie !");  
+}  
+  
+ else alert("Compte créé ! Vous pouvez maintenant vous connecter.");  
+  
+}  
+  
+async function connecterVendeur(){  
+  
+ const {  
+numero,email}  
+=obtenirEmailTechnique(),motDePasse=document.getElementById("motDePasseVendeur").value;  
+  
+ if(!numero||!motDePasse)return alert("Veuillez remplir les deux champs.");  
+  
+ const {  
+error}  
+=await supabaseClient.auth.signInWithPassword({  
+email,password:motDePasse}  
+);  
+  
+ if(error)return alert("Erreur de connexion : "+error.message);  
+  
+ const {  
+data,error:eu}  
+=await supabaseClient.auth.getUser();  
+  
+ if(eu||!data.user)return alert("Impossible de récupérer le compte vendeur.");  
+  
+ await afficherEspaceVendeur(data.user);  
+alert("Connexion réussie !");  
+  
+}  
+  
+async function afficherEspaceVendeur(user){  
+  
+ utilisateurVendeur=user;  
+document.getElementById("connexionVendeur").classList.add("cache");  
+document.getElementById("tableauVendeur").classList.remove("cache");  
+  
+ document.getElementById("messageVendeur").textContent="Votre identifiant vendeur : "+user.id;  
+  
+ afficherInstructionsPaiement();  
+await chargerAbonnements();  
+await chargerMesProduits();  
+await chargerMesCommandes();  
+  
+}  
+  
+async function verifierSession(){  
+const {  
+data,error}  
+=await supabaseClient.auth.getSession();  
+if(error){  
+console.error(error);  
+return;  
+}  
+if(data.session?.user)await afficherEspaceVendeur(data.session.user);  
+}  
+  
+async function deconnecterVendeur(){  
+  
+ const {  
+error}  
+=await supabaseClient.auth.signOut();  
+if(error)return alert("Erreur de déconnexion : "+error.message);  
+  
+ utilisateurVendeur=null;  
+mediasProduitActuel=[];  
+document.getElementById("tableauVendeur").classList.add("cache");  
+document.getElementById("connexionVendeur").classList.remove("cache");  
+document.getElementById("mesCommandes").textContent="Connectez-vous pour consulter vos commandes.";  
+alert("Vous êtes déconnecté.");  
+  
+}  
+  
+async function chargerAbonnements(){  
+  
+ if(!utilisateurVendeur)return;  
+  
+ const zp=document.getElementById("listePlans"),ze=document.getElementById("etatAbonnement");  
+zp.textContent="Chargement des tarifs...";  
+ze.textContent="Chargement de vos demandes...";  
+  
+ const {  
+data:plans,error:ep}  
+=await supabaseClient.from("plans").select("id,name,price_xof,duration_days");  
+  
+ if(ep){  
+zp.textContent="Erreur de chargement des tarifs : "+ep.message;  
+return;  
+}  
+  
+ plansDisponibles=plans||[];  
+zp.innerHTML="";  
+  
+ if(!plansDisponibles.length)zp.textContent="Aucune formule d'abonnement disponible.";  
+  
+ plansDisponibles.forEach(plan=>{  
+  
+  const b=document.createElement("div");  
+b.className="plan";  
+const t=document.createElement("strong");  
+t.textContent=plan.name;  
+  
+  const p=document.createElement("p");  
+p.textContent=Number(plan.price_xof).toLocaleString("fr-FR")+" FCFA";  
+  
+  const d=document.createElement("p");  
+d.textContent="Durée : "+plan.duration_days+" jours";  
+  
+  const r=document.createElement("input");  
+r.type="radio";  
+r.name="planAbonnement";  
+r.value=plan.id;  
+r.style.display="inline-block";  
+r.style.width="auto";  
+r.style.marginRight="8px";  
+  
+  const l=document.createElement("label");  
+l.textContent="Choisir cette formule";  
+l.prepend(r);  
+b.append(t,p,d,l);  
+zp.appendChild(b);  
+  
+ }  
+);  
+  
+ const {  
+data:demandes,error:ed}  
+=await supabaseClient.from("payment_requests").select("id,plan_id,method,amount_xof,transaction_reference,status,created_at").eq("seller_id",utilisateurVendeur.id).order("created_at",{  
+ascending:false}  
+);  
+  
+ if(ed){  
+ze.textContent="Erreur de chargement des demandes : "+ed.message;  
+return;  
+}  
+  
+ const {  
+data:subs,error:es}  
+=await supabaseClient.from("subscriptions").select("id,plan_id,status,starts_at,ends_at,created_at").eq("seller_id",utilisateurVendeur.id).order("created_at",{  
+ascending:false}  
+);  
+  
+ if(es){  
+ze.textContent="Erreur de chargement des abonnements : "+es.message;  
+return;  
+}  
+  
+ ze.innerHTML="<h3>Mes abonnements</h3>";  
+  
+ if(!subs?.length)ze.innerHTML+="<p>Aucun abonnement activé pour le moment.</p>";  
+  
+ (subs||[]).forEach(a=>{  
+const p=plansDisponibles.find(x=>x.id===a.plan_id);  
+const l=document.createElement("p");  
+l.textContent=(p?.name||a.plan_id)+" — Statut : "+a.status+(a.ends_at?" — Fin : "+new Date(a.ends_at).toLocaleDateString("fr-FR"):"");  
+ze.appendChild(l);  
+}  
+);  
+  
+ const h=document.createElement("h3");  
+h.textContent="Mes demandes de paiement";  
+ze.appendChild(h);  
+  
+ if(!demandes?.length)ze.appendChild(Object.assign(document.createElement("p"),{  
+textContent:"Aucune demande de paiement envoyée."}  
+));  
+  
+ (demandes||[]).forEach(d=>{  
+const p=plansDisponibles.find(x=>x.id===d.plan_id);  
+const l=document.createElement("p");  
+l.textContent=(p?.name||d.plan_id)+" — "+Number(d.amount_xof).toLocaleString("fr-FR")+" FCFA — "+d.method+" — Statut : "+d.status;  
+ze.appendChild(l);  
+}  
+);  
+  
+}  
+  
+async function envoyerDemandeAbonnement(){  
+  
+ if(!utilisateurVendeur)return alert("Veuillez vous connecter.");  
+  
+ const choix=document.querySelector('input[name="planAbonnement"]:checked'),methode=document.getElementById("methodePaiement").value;  
+  
+ if(!choix)return alert("Veuillez choisir une formule d'abonnement.");  
+  
+ if(methode==="visa")return alert("Le paiement par Carte Visa n'est pas encore activé.");  
+  
+ const plan=plansDisponibles.find(p=>p.id===choix.value);  
+if(!plan)return alert("Formule introuvable. Actualisez les tarifs.");  
+  
+ const b=document.getElementById("boutonAbonnement");  
+b.disabled=true;  
+b.textContent="Envoi en cours...";  
+  
+ try{  
+  
+  const {  
+error}  
+=await supabaseClient.from("payment_requests").insert([{  
+seller_id:utilisateurVendeur.id,plan_id:plan.id,method:methode,amount_xof:plan.price_xof,transaction_reference:null,receiver_phone:NUMERO_BENEFICIAIRE}  
+]);  
+  
+  if(error)throw error;  
+alert("Votre demande a été enregistrée en attente de vérification. L'abonnement sera activé après confirmation du paiement.");  
+await chargerAbonnements();  
+  
+ }  
+catch(e){  
+console.error(e);  
+alert("Erreur : "+(e.message||"Impossible d'envoyer la demande."));  
+}  
+  
+ finally{  
+b.disabled=false;  
+b.textContent="Envoyer ma demande d'abonnement";  
+}  
+  
+}  
+  
+function nettoyerApercus(){  
+urlsApercu.forEach(u=>URL.revokeObjectURL(u));  
+urlsApercu=[];  
+document.getElementById("apercusPhotos").innerHTML="";  
+document.getElementById("apercuVideo").innerHTML="";  
+}  
+  
+function previsualiserMedias(){  
+  
+ nettoyerApercus();  
+const photos=[...document.getElementById("fichiersPhotosProduit").files],video=document.getElementById("fichierVideoProduit").files[0];  
+  
+ const zone=document.getElementById("apercusPhotos"),zv=document.getElementById("apercuVideo");  
+  
+ photos.forEach(f=>{  
+const u=URL.createObjectURL(f);  
+urlsApercu.push(u);  
+const d=document.createElement("div");  
+d.className="apercu-item";  
+const im=document.createElement("img");  
+im.src=u;  
+const p=document.createElement("p");  
+p.textContent=f.name;  
+d.append(im,p);  
+zone.appendChild(d);  
+}  
+);  
+  
+ if(video){  
+const u=URL.createObjectURL(video);  
+urlsApercu.push(u);  
+const d=document.createElement("div");  
+d.className="apercu-item";  
+const v=document.createElement("video");  
+v.src=u;  
+v.controls=true;  
+const p=document.createElement("p");  
+p.textContent=video.name;  
+d.append(v,p);  
+zv.appendChild(d);  
+}  
+  
+ document.getElementById("statutImage").textContent=photos.length+" nouvelle(s) photo(s) sélectionnée(s)."+(video?" Une vidéo sélectionnée.":"");  
+  
+}  
+  
+function extensionImage(f){  
+return({  
+"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}  
+)[f.type]||null;  
+}  
+  
+function validerPhoto(f){  
+if(!extensionImage(f))throw new Error("Formats autorisés pour les photos : JPEG, PNG et WebP.");  
+if(f.size>MAX_IMAGE_BYTES)throw new Error("Chaque photo doit faire 5 Mo maximum.");  
+}  
+  
+function lireDureeVideo(f){  
+return new Promise((resolve,reject)=>{  
+const u=URL.createObjectURL(f),v=document.createElement("video");  
+v.preload="metadata";  
+v.onloadedmetadata=()=>{  
+const d=v.duration;  
+URL.revokeObjectURL(u);  
+if(Number.isFinite(d))resolve(d);  
+else reject(new Error("Durée de la vidéo impossible à lire."));  
+}  
+;  
+v.onerror=()=>{  
+URL.revokeObjectURL(u);  
+reject(new Error("La vidéo MP4 ne peut pas être lue."));  
+}  
+;  
+v.src=u;  
+}  
+);  
+}  
+  
+async function validerSelectionMedias(){  
+  
+ const photos=[...document.getElementById("fichiersPhotosProduit").files],video=document.getElementById("fichierVideoProduit").files[0];  
+  
+ photos.forEach(validerPhoto);  
+  
+ const existantes=mediasProduitActuel.filter(m=>m.media_type==="image").length;  
+  
+ const legacyCompte=imageUrlActuelle&&!mediasProduitActuel.some(m=>m.media_type==="image"&&m.media_url===imageUrlActuelle)?1:0;  
+  
+ if(existantes+legacyCompte+photos.length>MAX_PHOTOS)throw new Error("Limite de 5 photos au total. Le produit possède déjà "+(existantes+legacyCompte)+" photo(s). Supprimez-en avant d'en ajouter.");  
+  
+ if(video){  
+  
+  if(video.type!=="video/mp4")throw new Error("La vidéo doit être au format MP4.");  
+  
+  if(video.size>MAX_VIDEO_BYTES)throw new Error("La vidéo dépasse 30 Mo.");  
+  
+  if(mediasProduitActuel.some(m=>m.media_type==="video"))throw new Error("Une vidéo est déjà enregistrée. Supprimez-la avant d'en ajouter une autre.");  
+  
+  const duree=await lireDureeVideo(video);  
+if(duree>MAX_VIDEO_SECONDS)throw new Error("La vidéo dépasse 60 secondes.");  
+  
+ }  
+  
+ return{  
+photos,video}  
+;  
+  
+}  
+  
+async function televerserFichierMedia(fichier,type,productId){  
+  
+ if(!utilisateurVendeur)throw new Error("Vendeur non connecté.");  
+  
+ const ext=type==="image"?extensionImage(fichier):"mp4";  
+  
+ const chemin=utilisateurVendeur.id+"/"+productId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,10)+"."+ext;  
+  
+ const {  
+error}  
+=await supabaseClient.storage.from(STORAGE_BUCKET).upload(chemin,fichier,{  
+cacheControl:"3600",upsert:false,contentType:fichier.type}  
+);  
+  
+ if(error)throw error;  
+  
+ const {  
+data}  
+=supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(chemin);  
+  
+ if(!data?.publicUrl){  
+await supabaseClient.storage.from(STORAGE_BUCKET).remove([chemin]);  
+throw new Error("Impossible de créer le lien public du média.");  
+}  
+  
+ return{  
+media_url:data.publicUrl,storage_path:chemin}  
+;  
+  
+}  
+  
+async function insererMedias(productId,photos,video){  
+  
+ const positions=mediasProduitActuel.filter(m=>m.media_type==="image").map(m=>Number(m.position));  
+  
+ const legacyCompte=imageUrlActuelle&&!mediasProduitActuel.some(m=>m.media_type==="image"&&m.media_url===imageUrlActuelle);  
+  
+ if(legacyCompte)positions.push(0);  
+  
+ const libres=[0,1,2,3,4].filter(p=>!positions.includes(p));  
+  
+ const televerses=[];  
+let premierePhotoUrl=null;  
+  
+ try{  
+  
+  for(const photo of photos){  
+  
+   const fichier=await televerserFichierMedia(photo,"image",productId);  
+televerses.push(fichier);  
+if(!premierePhotoUrl)premierePhotoUrl=fichier.media_url;  
+  
+   const position=libres.shift();  
+if(position===undefined)throw new Error("Aucune position photo disponible.");  
+  
+   const {  
+error}  
+=await supabaseClient.from("product_media").insert([{  
+product_id:productId,seller_id:utilisateurVendeur.id,media_type:"image",media_url:fichier.media_url,storage_path:fichier.storage_path,position}  
+]);  
+  
+   if(error)throw error;  
+  
+  }  
+  
+  if(video){  
+  
+   const fichier=await televerserFichierMedia(video,"video",productId);  
+televerses.push(fichier);  
+  
+   const {  
+error}  
+=await supabaseClient.from("product_media").insert([{  
+product_id:productId,seller_id:utilisateurVendeur.id,media_type:"video",media_url:fichier.media_url,storage_path:fichier.storage_path,position:0}  
+]);  
+  
+   if(error)throw error;  
+  
+  }  
+  
+  return{  
+premierePhotoUrl,televerses}  
+;  
+  
+ }  
+catch(e){  
+  
+  if(televerses.length)await supabaseClient.storage.from(STORAGE_BUCKET).remove(televerses.map(x=>x.storage_path));  
+  
+  // Les éventuelles lignes déjà insérées seront nettoyées par suppression produit en création;  
+  // en modification, supprimer les lignes insérées dans cette tentative via leurs chemins.  
+  if(televerses.length)await supabaseClient.from("product_media").delete().eq("seller_id",utilisateurVendeur.id).in("storage_path",televerses.map(x=>x.storage_path));  
+  
+  throw e;  
+  
+ }  
+  
+}  
+  
+async function chargerMediasPourProduits(produits){  
+  
+ produitsAvecMedias=new Map();  
+chargementMediasEnErreur=false;  
+  
+ const ids=(produits||[]).map(p=>p.id).filter(Boolean);  
+if(!ids.length)return;  
+  
+ const {  
+data,error}  
+=await supabaseClient.from("product_media").select("id,product_id,seller_id,media_type,media_url,storage_path,position,created_at").in("product_id",ids).order("position",{  
+ascending:true}  
+);  
+  
+ if(error){  
+chargementMediasEnErreur=true;  
+console.warn("Galerie non disponible, repli sur image_url :",error);  
+return;  
+}  
+  
+ (data||[]).forEach(m=>{  
+if(!produitsAvecMedias.has(m.product_id))produitsAvecMedias.set(m.product_id,[]);  
+produitsAvecMedias.get(m.product_id).push(m);  
+}  
+);  
+  
+}  
+  
+function mediasAffichables(p){  
+  
+ const liste=[...(produitsAvecMedias.get(p.id)||[])];  
+  
+ if(p.image_url&&!liste.some(m=>m.media_type==="image"&&m.media_url===p.image_url))liste.unshift({  
+media_type:"image",media_url:p.image_url,legacy:true}  
+);  
+  
+ return liste;  
+  
+}  
+  
+function ajouterGalerieDansBloc(bloc,p,editable=false){  
+  
+ const liste=mediasAffichables(p);  
+if(!liste.length)return;  
+  
+ const galerie=document.createElement("div");  
+galerie.className="galerie";  
+  
+ liste.forEach(m=>{  
+  
+  const item=document.createElement("div");  
+item.className="galerie-item";  
+  
+  if(m.media_type==="video"){  
+const v=document.createElement("video");  
+v.className="media-video";  
+v.src=m.media_url;  
+v.controls=true;  
+v.playsInline=true;  
+v.preload="metadata";  
+item.appendChild(v);  
+}  
+  
+  else{  
+const im=document.createElement("img");  
+im.className="media-photo";  
+im.src=m.media_url;  
+im.alt=p.name||"Produit";  
+im.onerror=()=>im.remove();  
+item.appendChild(im);  
+}  
+  
+  if(editable&&m.id){  
+const b=document.createElement("button");  
+b.className="danger";  
+b.textContent=m.media_type==="video"?"Supprimer la vidéo":"Supprimer cette photo";  
+b.onclick=()=>supprimerMediaProduit(m);  
+item.appendChild(b);  
+}  
+  
+  galerie.appendChild(item);  
+  
+ }  
+);  
+  
+ bloc.appendChild(galerie);  
+  
+}  
+  
+async function synchroniserPhotoPrincipaleApresSuppression(productId,urlSupprimee){  
+  
+ const {  
+data:produit,error:erreurProduit}  
+=await supabaseClient.from("products").select("image_url").eq("id",productId).eq("seller_id",utilisateurVendeur.id).maybeSingle();  
+  
+ if(erreurProduit)throw erreurProduit;  
+  
+ if(!produit||produit.image_url!==urlSupprimee)return;  
+  
+ const {  
+data:photos,error}  
+=await supabaseClient.from("product_media").select("media_url,position").eq("product_id",productId).eq("media_type","image").order("position",{  
+ascending:true}  
+).limit(5);  
+  
+ if(error)throw error;  
+  
+ const nouvelleUrl=photos?.[0]?.media_url||null;  
+  
+ const {  
+error:maj}  
+=await supabaseClient.from("products").update({  
+image_url:nouvelleUrl}  
+).eq("id",productId).eq("seller_id",utilisateurVendeur.id);  
+  
+ if(maj)throw maj;  
+  
+ if(document.getElementById("produitId").value===productId)imageUrlActuelle=nouvelleUrl;  
+  
+}  
+  
+async function supprimerMediaProduit(media){  
+  
+ if(!utilisateurVendeur||!media?.id)return;  
+  
+ if(!confirm("Supprimer définitivement ce média ?"))return;  
+  
+ const {  
+error}  
+=await supabaseClient.from("product_media").delete().eq("id",media.id).eq("seller_id",utilisateurVendeur.id);  
+  
+ if(error)return alert("Suppression impossible : "+error.message);  
+  
+ if(media.media_type==="image"){  
+  
+  try{  
+await synchroniserPhotoPrincipaleApresSuppression(media.product_id,media.media_url);  
+}  
+  
+  catch(e){  
+console.error(e);  
+alert("Le média a été supprimé, mais la photo principale n'a pas pu être synchronisée : "+e.message);  
+}  
+  
+ }  
+  
+ if(media.storage_path){  
+const {  
+error:se}  
+=await supabaseClient.storage.from(STORAGE_BUCKET).remove([media.storage_path]);  
+if(se)console.warn("Ligne supprimée mais nettoyage du fichier impossible :",se);  
+}  
+  
+ const listeMiseAJour=(produitsAvecMedias.get(media.product_id)||[]).filter(m=>m.id!==media.id);  
+  
+ produitsAvecMedias.set(media.product_id,listeMiseAJour);  
+  
+ const idEnCours=document.getElementById("produitId").value;  
+  
+ if(idEnCours===media.product_id){  
+  
+  mediasProduitActuel=listeMiseAJour;  
+  
+  const {  
+data:produit}  
+=await supabaseClient.from("products").select("image_url,name").eq("id",media.product_id).maybeSingle();  
+  
+  if(produit){  
+imageUrlActuelle=produit.image_url;  
+afficherMediasExistants({  
+id:media.product_id,image_url:produit.image_url,name:produit.name||"Produit"}  
+);  
+}  
+  
+ }  
+  
+ await chargerMesProduits();  
+await chargerProduits();  
+  
+}  
+  
+async function supprimerPhotoHistorique(productId,url){  
+  
+ if(!utilisateurVendeur||!productId||!url)return;  
+  
+ if(!confirm("Supprimer la photo principale historique de ce produit ?"))return;  
+  
+ const {  
+error}  
+=await supabaseClient.from("products").update({  
+image_url:null}  
+).eq("id",productId).eq("seller_id",utilisateurVendeur.id);  
+  
+ if(error)return alert("Suppression impossible : "+error.message);  
+  
+ if(document.getElementById("produitId").value===productId)imageUrlActuelle=null;  
+  
+ await chargerMesProduits();  
+await chargerProduits();  
+  
+ const p={  
+id:productId,image_url:null,name:"Produit"}  
+;  
+  
+ const {  
+data:medias}  
+=await supabaseClient.from("product_media").select("id,product_id,seller_id,media_type,media_url,storage_path,position").eq("product_id",productId).order("position",{  
+ascending:true}  
+);  
+  
+ mediasProduitActuel=(medias||[]);  
+produitsAvecMedias.set(productId,mediasProduitActuel);  
+afficherMediasExistants(p);  
+  
+}  
+  
+function afficherMediasExistants(p){  
+  
+ const z=document.getElementById("mediasExistants");  
+z.innerHTML="";  
+  
+ const liste=mediasAffichables(p);  
+  
+ if(!liste.length){  
+z.textContent="Aucun média enregistré pour ce produit.";  
+return;  
+}  
+  
+ liste.forEach(m=>{  
+  
+  const d=document.createElement("div");  
+d.className="galerie-item";  
+  
+  if(m.media_type==="video"){  
+const v=document.createElement("video");  
+v.src=m.media_url;  
+v.controls=true;  
+v.playsInline=true;  
+d.appendChild(v);  
+}  
+  
+  else{  
+const im=document.createElement("img");  
+im.src=m.media_url;  
+im.alt=p.name||"Produit";  
+d.appendChild(im);  
+}  
+  
+  const label=document.createElement("p");  
+label.className="aide";  
+label.textContent=m.legacy?"Photo principale historique":m.media_type==="video"?"Vidéo":"Photo";  
+d.appendChild(label);  
+  
+  if(m.id){  
+const b=document.createElement("button");  
+b.className="danger";  
+b.textContent="Supprimer";  
+b.onclick=()=>supprimerMediaProduit(m);  
+d.appendChild(b);  
+}  
+  
+  else if(m.legacy){  
+const b=document.createElement("button");  
+b.className="danger";  
+b.textContent="Supprimer cette photo historique";  
+b.onclick=()=>supprimerPhotoHistorique(p.id,m.media_url);  
+d.appendChild(b);  
+}  
+  
+  z.appendChild(d);  
+  
+ }  
+);  
+  
+}  
+  
+async function enregistrerProduit(){  
+  
+ if(!utilisateurVendeur)return alert("Veuillez vous connecter.");  
+  
+ const nom=document.getElementById("nomProduit").value.trim(),description=document.getElementById("descriptionProduit").value.trim(),categorie=document.getElementById("categorieProduit").value.trim();  
+  
+ const prixTexte=document.getElementById("prixProduit").value,stockTexte=document.getElementById("stockProduit").value,prix=Number(prixTexte),stock=Number(stockTexte),produitId=document.getElementById("produitId").value;  
+  
+ const bouton=document.getElementById("boutonEnregistrer");  
+  
+ if(!nom||!categorie||prixTexte===""||stockTexte==="")return alert("Veuillez remplir le nom, la catégorie, le prix et le stock.");  
+  
+ if(!Number.isFinite(prix)||prix<0||!Number.isInteger(stock)||stock<0)return alert("Vérifiez le prix et la quantité.");  
+  
+ let selection;  
+try{  
+selection=await validerSelectionMedias();  
+}  
+catch(e){  
+return alert(e.message);  
+}  
+  
+ bouton.disabled=true;  
+bouton.textContent="Enregistrement en cours...";  
+  
+ let nouvelId=null;  
+  
+ try{  
+  
+  const produit={  
+name:nom,description,category:categorie,price_xof:prix,stock,image_url:imageUrlActuelle||null,is_active:true}  
+;  
+  
+  if(produitId){  
+  
+   const {  
+data,error}  
+=await supabaseClient.from("products").update(produit).eq("id",produitId).eq("seller_id",utilisateurVendeur.id).select("id").maybeSingle();  
+  
+   if(error)throw error;  
+if(!data)throw new Error("Produit non modifié : vérifiez vos droits ou votre abonnement.");  
+  
+   nouvelId=produitId;  
+  
+  }  
+else{  
+  
+   const {  
+data,error}  
+=await supabaseClient.from("products").insert([{  
+...produit,seller_id:utilisateurVendeur.id}  
+]).select("id").single();  
+  
+   if(error)throw error;  
+nouvelId=data.id;  
+  
+  }  
+  
+  const resultatMedias=await insererMedias(nouvelId,selection.photos,selection.video);  
+  
+  const premierePhotoUrl=resultatMedias.premierePhotoUrl;  
+  
+  if(!produitId&&premierePhotoUrl){  
+  
+   const {  
+error}  
+=await supabaseClient.from("products").update({  
+image_url:premierePhotoUrl}  
+).eq("id",nouvelId).eq("seller_id",utilisateurVendeur.id);  
+  
+   if(error)throw error;  
+  
+  }  
+else if(produitId&&!imageUrlActuelle&&premierePhotoUrl){  
+  
+   const {  
+error}  
+=await supabaseClient.from("products").update({  
+image_url:premierePhotoUrl}  
+).eq("id",nouvelId).eq("seller_id",utilisateurVendeur.id);  
+  
+   if(error)throw error;  
+  
+  }  
+  
+  alert("Produit enregistré avec succès !");  
+annulerModification();  
+await chargerMesProduits();  
+await chargerProduits();  
+  
+ }  
+catch(e){  
+  
+  console.error(e);  
+  
+  if(!produitId&&nouvelId){  
+  
+   const {  
+data:mediaANettoyer}  
+=await supabaseClient.from("product_media").select("storage_path").eq("product_id",nouvelId).eq("seller_id",utilisateurVendeur.id);  
+  
+   const chemins=(mediaANettoyer||[]).map(x=>x.storage_path).filter(Boolean);  
+  
+   if(chemins.length)await supabaseClient.storage.from(STORAGE_BUCKET).remove(chemins);  
+  
+   await supabaseClient.from("products").delete().eq("id",nouvelId).eq("seller_id",utilisateurVendeur.id);  
+  
+  }  
+  
+  alert("Erreur : "+(e.message||"L'enregistrement du produit a échoué."));  
+  
+ }  
+finally{  
+bouton.disabled=false;  
+bouton.textContent="Enregistrer le produit";  
+}  
+  
+}  
+  
+async function chargerMesProduits(){  
+  
+ const z=document.getElementById("mesProduits");  
+if(!utilisateurVendeur){  
+z.textContent="Veuillez vous connecter.";  
+return;  
+}  
+  
+ z.textContent="Chargement de vos produits...";  
+  
+ const {  
+data,error}  
+=await supabaseClient.from("products").select("*").eq("seller_id",utilisateurVendeur.id).order("created_at",{  
+ascending:false}  
+);  
+  
+ if(error){  
+z.textContent="Erreur : "+error.message;  
+return;  
+}  
+  
+ await chargerMediasPourProduits(data||[]);  
+z.innerHTML="";  
+  
+ if(!data?.length){  
+z.textContent="Vous n'avez pas encore ajouté de produit.";  
+return;  
+}  
+  
+ if(chargementMediasEnErreur){  
+const w=document.createElement("p");  
+w.className="message";  
+w.textContent="La galerie n'a pas pu être chargée. Les photos principales historiques restent affichées.";  
+z.appendChild(w);  
+}  
+  
+ data.forEach(p=>{  
+  
+  const b=document.createElement("div");  
+b.className="produit";  
+ajouterGalerieDansBloc(b,p,true);  
+  
+  const t=document.createElement("h3");  
+t.textContent=p.name||"Produit";  
+const pr=document.createElement("p");  
+pr.textContent="Prix : "+p.price_xof+" FCFA";  
+const st=document.createElement("p");  
+st.textContent="Stock : "+p.stock;  
+  
+  const m=document.createElement("button");  
+m.textContent="Modifier";  
+m.onclick=()=>preparerModification(p);  
+  
+  const d=document.createElement("button");  
+d.textContent="Supprimer";  
+d.className="danger";  
+d.onclick=()=>supprimerProduit(p.id);  
+  
+  b.append(t,pr,st,m,d);  
+z.appendChild(b);  
+  
+ }  
+);  
+  
+}  
+  
+function preparerModification(p){  
+  
+ document.getElementById("produitId").value=p.id;  
+document.getElementById("nomProduit").value=p.name||"";  
+document.getElementById("descriptionProduit").value=p.description||"";  
+document.getElementById("categorieProduit").value=p.category||"";  
+document.getElementById("prixProduit").value=p.price_xof??"";  
+document.getElementById("stockProduit").value=p.stock??"";  
+  
+ imageUrlActuelle=p.image_url||null;  
+document.getElementById("fichiersPhotosProduit").value="";  
+document.getElementById("fichierVideoProduit").value="";  
+nettoyerApercus();  
+  
+ mediasProduitActuel=[...(produitsAvecMedias.get(p.id)||[])];  
+afficherMediasExistants(p);  
+  
+ document.getElementById("statutImage").textContent="Les médias existants sont conservés. Les nouvelles photos seront ajoutées à la suite.";  
+  
+ document.getElementById("messageVendeur").textContent="Modification du produit : "+(p.name||"");  
+  
+ document.getElementById("titreFormProduit").textContent="Modifier un produit";  
+  
+ document.getElementById("nomProduit").scrollIntoView({  
+behavior:"smooth",block:"center"}  
+);  
+  
+}  
+  
+function annulerModification(){  
+  
+ document.getElementById("produitId").value="";  
+["nomProduit","descriptionProduit","categorieProduit","prixProduit","stockProduit"].forEach(id=>document.getElementById(id).value="");  
+  
+ document.getElementById("fichiersPhotosProduit").value="";  
+document.getElementById("fichierVideoProduit").value="";  
+imageUrlActuelle=null;  
+mediasProduitActuel=[];  
+nettoyerApercus();  
+  
+ document.getElementById("mediasExistants").textContent="Sélectionnez un produit à modifier pour voir ses médias.";  
+  
+ document.getElementById("statutImage").textContent="";  
+document.getElementById("titreFormProduit").textContent="Ajouter un produit";  
+  
+ if(document.getElementById("messageVendeur"))document.getElementById("messageVendeur").textContent="Formulaire prêt pour un nouveau produit.";  
+  
+}  
+  
+async function supprimerProduit(id){  
+  
+ if(!utilisateurVendeur)return alert("Veuillez vous connecter.");  
+if(!confirm("Voulez-vous vraiment supprimer ce produit ?"))return;  
+  
+ const {  
+data:medias,error:erreurMedias}  
+=await supabaseClient.from("product_media").select("storage_path").eq("product_id",id).eq("seller_id",utilisateurVendeur.id);  
+  
+ if(erreurMedias)return alert("Impossible de vérifier les médias du produit : "+erreurMedias.message);  
+  
+ const {  
+error}  
+=await supabaseClient.from("products").delete().eq("id",id).eq("seller_id",utilisateurVendeur.id);  
+  
+ if(error)return alert("Erreur de suppression : "+error.message);  
+  
+ const chemins=(medias||[]).map(m=>m.storage_path).filter(Boolean);  
+  
+ if(chemins.length){  
+const {  
+error:nettoyage}  
+=await supabaseClient.storage.from(STORAGE_BUCKET).remove(chemins);  
+if(nettoyage)console.warn("Produit supprimé, mais certains fichiers Storage restent à nettoyer :",nettoyage);  
+}  
+  
+ if(document.getElementById("produitId").value===id)annulerModification();  
+  
+ alert("Produit supprimé.");  
+await chargerMesProduits();  
+await chargerProduits();  
+  
+}  
+  
+async function chargerMesCommandes(){  
+  
+ const z=document.getElementById("mesCommandes");  
+if(!utilisateurVendeur){  
+z.textContent="Connectez-vous pour consulter vos commandes.";  
+return;  
+}  
+  
+ z.textContent="Chargement des commandes...";  
+  
+ const {  
+data:lignes,error}  
+=await supabaseClient.from("customer_order_items").select("id,order_id,product_name,quantity,unit_price_xof,line_total_xof,status,delivery_status,payment_received,created_at").eq("seller_id",utilisateurVendeur.id).order("created_at",{  
+ascending:false}  
+);  
+  
+ if(error){  
+z.textContent="Erreur de chargement : "+error.message;  
+return;  
+}  
+if(!lignes?.length){  
+z.textContent="Vous n'avez pas encore de commande.";  
+return;  
+}  
+  
+ const ids=[...new Set(lignes.map(l=>l.order_id))];  
+const {  
+data:commandes,error:ec}  
+=await supabaseClient.from("customer_orders").select("id,customer_name,customer_phone,delivery_address,created_at").in("id",ids);  
+  
+ if(ec){  
+z.textContent="Erreur de lecture des informations client : "+ec.message;  
+return;  
+}  
+  
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({  
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}  
+[c]));  
+  
+ const map=new Map((commandes||[]).map(c=>[c.id,c])),groupes={  
+}  
+;  
+lignes.forEach(l=>{  
+(groupes[l.order_id]??=[]).push(l);  
+}  
+);  
+let html="";  
+  
+ for(const [oid,articles] of Object.entries(groupes)){  
+const c=map.get(oid);  
+html+=`<div class="card" style="margin:15px 0;padding:12px">  
+<h3>Commande client</h3>  
+<p>  
+<strong>Client :</strong> ${esc(c?.customer_name||"Non renseigné")}</p>  
+<p>  
+<strong>Téléphone :</strong> ${esc(c?.customer_phone||"Non renseigné")}</p>  
+<p>  
+<strong>Adresse :</strong> ${esc(c?.delivery_address||"Non renseignée")}</p>  
+<hr>`;  
+  
+  articles.forEach(a=>{  
+html+=`<div style="padding:10px 0;border-bottom:1px solid #ddd">  
+<strong>${esc(a.product_name)}</strong>  
+<p>Quantité : ${a.quantity}</p>  
+<p>Prix : ${Number(a.line_total_xof||0).toLocaleString("fr-FR")} FCFA</p>  
+<p>Statut : ${esc(a.status)}</p>  
+<p>Livraison : ${a.delivery_status==="delivered"?"Livrée":"En attente"}</p>  
+<p>Paiement : ${a.payment_received?"Reçu":"Non reçu"}</p>`;  
+  
+   if(a.status==="pending")html+=`<button onclick="traiterCommandeVendeur('${a.id}','accept')">Accepter</button>  
+<button class="secondary" onclick="traiterCommandeVendeur('${a.id}','reject')">Refuser</button>`;  
+  
+   if(a.status==="confirmed"&&a.delivery_status!=="delivered")html+=`<button onclick="traiterCommandeVendeur('${a.id}','delivered')">Confirmer la livraison</button>`;  
+  
+   if(a.status==="confirmed"&&a.delivery_status==="delivered"&&!a.payment_received)html+=`<button onclick="traiterCommandeVendeur('${a.id}','paid')">Confirmer l'encaissement</button>`;  
+  
+   html+="</div>";  
+}  
+);  
+html+="</div>";  
+  
+ }  
+  
+ z.innerHTML=html;  
+  
+}  
+  
+async function traiterCommandeVendeur(itemId,action){  
+  
+ const msgs={  
+accept:"Accepter cette commande ?",reject:"Refuser cette commande ?",delivered:"Confirmer que la livraison a bien été effectuée ?",paid:"Confirmer que vous avez réellement reçu le paiement en espèces ?"}  
+;  
+  
+ if(!confirm(msgs[action]))return;  
+const {  
+error}  
+=await supabaseClient.rpc("seller_update_order_item",{  
+p_item_id:itemId,p_action:action}  
+);  
+  
+ if(error)return alert("Erreur : "+error.message);  
+alert("Opération effectuée avec succès.");  
+await chargerMesCommandes();  
+  
+}  
+  
+function ajouterAuPanier(p){  
+  
+ if(!p?.id)return;  
+const stock=Number(p.stock)||0;  
+if(stock<1)return alert("Ce produit est momentanément indisponible.");  
+  
+ const existant=panierClient.find(x=>x.id===p.id);  
+if(existant){  
+if(existant.quantite>=stock)return alert("La quantité demandée dépasse le stock disponible.");  
+existant.quantite++;  
+}  
+  
+ else panierClient.push({  
+id:p.id,nom:p.name,prix:Number(p.price_xof),stock,quantite:1}  
+);  
+  
+ afficherPanierClient();  
+document.getElementById("zonePanier").scrollIntoView({  
+behavior:"smooth"}  
+);  
+  
+}  
+  
+function afficherPanierClient(){  
+  
+ const z=document.getElementById("contenuPanier"),tz=document.getElementById("totalPanier");  
+z.innerHTML="";  
+let total=0;  
+  
+ if(!panierClient.length){  
+z.textContent="Votre panier est vide.";  
+tz.textContent="0";  
+return;  
+}  
+  
+ panierClient.forEach(item=>{  
+const l=document.createElement("div");  
+l.className="produit";  
+const t=document.createElement("strong");  
+t.textContent=item.nom;  
+const p=document.createElement("p");  
+p.textContent=item.prix+" FCFA l'unité";  
+const q=document.createElement("p");  
+q.textContent="Quantité : "+item.quantite;  
+  
+ const moins=document.createElement("button");  
+moins.textContent="−";  
+moins.onclick=()=>modifierQuantitePanier(item.id,-1);  
+const plus=document.createElement("button");  
+plus.textContent="+";  
+plus.onclick=()=>modifierQuantitePanier(item.id,1);  
+const r=document.createElement("button");  
+r.textContent="Retirer";  
+r.className="danger";  
+r.onclick=()=>retirerDuPanier(item.id);  
+l.append(t,p,q,moins,plus,r);  
+z.appendChild(l);  
+total+=item.prix*item.quantite;  
+}  
+);  
+  
+ tz.textContent=total.toLocaleString("fr-FR");  
+  
+}  
+  
+function modifierQuantitePanier(id,v){  
+const i=panierClient.find(x=>x.id===id);  
+if(!i)return;  
+const n=i.quantite+v;  
+if(n<1)return retirerDuPanier(id);  
+if(n>i.stock)return alert("Stock disponible insuffisant.");  
+i.quantite=n;  
+afficherPanierClient();  
+}  
+  
+function retirerDuPanier(id){  
+panierClient=panierClient.filter(x=>x.id!==id);  
+afficherPanierClient();  
+}  
+  
+async function chargerProduits(){  
+  
+ const z=document.getElementById("catalogue");  
+z.textContent="Chargement des produits...";  
+  
+ const {  
+data,error}  
+=await supabaseClient.from("products").select("*").eq("is_active",true).order("created_at",{  
+ascending:false}  
+);  
+  
+ if(error){  
+z.textContent="Erreur de chargement : "+error.message;  
+return;  
+}  
+  
+ await chargerMediasPourProduits(data||[]);  
+z.innerHTML="";  
+  
+ if(!data?.length){  
+z.textContent="Aucun produit disponible.";  
+return;  
+}  
+  
+ if(chargementMediasEnErreur){  
+const w=document.createElement("p");  
+w.className="message";  
+w.textContent="La galerie détaillée est temporairement indisponible ; les photos principales restent affichées.";  
+z.appendChild(w);  
+}  
+  
+ data.forEach(p=>{  
+const b=document.createElement("div");  
+b.className="produit";  
+ajouterGalerieDansBloc(b,p,false);  
+  
+ const t=document.createElement("h3");  
+t.textContent=p.name||"Produit";  
+const pr=document.createElement("p");  
+pr.textContent="Prix : "+p.price_xof+" FCFA";  
+const c=document.createElement("p");  
+c.textContent="Catégorie : "+(p.category||"Non précisée");  
+const d=document.createElement("p");  
+d.textContent=p.description||"";  
+const s=document.createElement("p");  
+s.textContent="Stock disponible : "+p.stock;  
+  
+ const btn=document.createElement("button");  
+btn.textContent="Ajouter au panier";  
+btn.disabled=Number(p.stock)<1;  
+btn.onclick=()=>ajouterAuPanier(p);  
+b.append(t,pr,c,d,s,btn);  
+z.appendChild(b);  
+}  
+);  
+  
+}  
+  
+async function envoyerCommande(){  
+  
+ if(!panierClient.length)return alert("Votre panier est vide.");  
+  
+ const nom=document.getElementById("nomClient").value.trim(),telephone=document.getElementById("telephoneClient").value.trim(),adresse=document.getElementById("adresseClient").value.trim();  
+  
+ if(!nom||!telephone||!adresse)return alert("Veuillez remplir votre nom, votre téléphone et votre adresse.");  
+  
+ const b=document.getElementById("boutonCommande");  
+b.disabled=true;  
+b.textContent="Enregistrement en cours...";  
+  
+ try{  
+  
+  const articles=panierClient.map(i=>({  
+product_id:i.id,quantity:i.quantite}  
+));  
+  
+  const {  
+data,error}  
+=await supabaseClient.rpc("place_customer_order",{  
+p_customer_name:nom,p_customer_phone:telephone,p_delivery_address:adresse,p_items:articles}  
+);  
+  
+  if(error)throw error;  
+alert("Commande enregistrée avec succès ! Référence : "+data);  
+panierClient=[];  
+afficherPanierClient();  
+  
+  ["nomClient","telephoneClient","adresseClient"].forEach(id=>document.getElementById(id).value="");  
+await chargerProduits();  
+  
+ }  
+catch(e){  
+console.error(e);  
+alert("La commande n'a pas pu être enregistrée : "+e.message);  
+}  
+  
+ finally{  
+b.disabled=false;  
+b.textContent="Valider la commande";  
+}  
+  
+}  
+  
+afficherPanierClient();  
+afficherInstructionsPaiement();  
+verifierSession();  
+chargerProduits();  
+  
+</script>  </body>  
+</html>  
